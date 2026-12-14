@@ -47,8 +47,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          arguments: check
 
   fixtures-and-python:
     name: Secret Scan, Cassettes & Python Runner
