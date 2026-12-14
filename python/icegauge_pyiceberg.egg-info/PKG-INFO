@@ -1,0 +1,47 @@
+Metadata-Version: 2.4
+Name: icegauge-pyiceberg
+Version: 0.1.0
+Summary: PyIceberg and DuckDB subprocess conformance driver for icegauge
+Author: David Engelmann
+License: MIT
+Project-URL: Homepage, https://github.com/david-engelmann/icegauge
+Project-URL: Repository, https://github.com/david-engelmann/icegauge
+Project-URL: Issues, https://github.com/david-engelmann/icegauge/issues
+Keywords: iceberg,pyiceberg,duckdb,databricks,conformance
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Programming Language :: Python :: 3.13
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: pyiceberg[pyarrow]<0.13,>=0.12.0
+Requires-Dist: duckdb<3,>=2.0.0
+
+# icegauge-pyiceberg
+
+PyIceberg (`0.12.x`) and DuckDB (`2.0.x`) subprocess conformance driver for [`icegauge`](https://github.com/david-engelmann/icegauge), an executable multi-engine Iceberg REST conformance suite and offline VCR replay tool.
+
+## Installation
+
+```bash
+pip install icegauge-pyiceberg
+# Install DuckDB Iceberg + HTTPFS extensions once
+python3 -c "import duckdb; c = duckdb.connect(); c.execute('INSTALL iceberg; INSTALL httpfs;')"
+```
+
+## Usage
+
+This package provides the `icegauge-pyiceberg` entrypoint and `icegauge_pyiceberg.runner` module invoked automatically by the `icegauge` CLI (`--engines pyiceberg,duckdb`).
+
+```bash
+python3 -m icegauge_pyiceberg.runner --probe --engine pyiceberg
+python3 -m icegauge_pyiceberg.runner --probe --engine duckdb
+```
+
+---
+
+Not affiliated with or endorsed by Databricks.

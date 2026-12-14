@@ -1,0 +1,126 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-binaries:
+    name: Build Release Binary (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: icegauge-${{ github.ref_name }}-x86_64-unknown-linux-gnu.tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: icegauge-${{ github.ref_name }}-aarch64-apple-darwin.tar.gz
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            archive: icegauge-${{ github.ref_name }}-x86_64-apple-darwin.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary
+        run: cargo build --release --locked --bin icegauge --target "${{ matrix.target }}"
+      - name: Package release archive & checksum
+        run: |
+          mkdir -p dist/stage
+          cp "target/${{ matrix.target }}/release/icegauge" dist/stage/icegauge
+          cp LICENSE README.md COMPATIBILITY.md SECURITY.md CHANGELOG.md dist/stage/
+          tar -C dist/stage -czf "dist/${{ matrix.archive }}" .
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist && sha256sum "${{ matrix.archive }}" > "${{ matrix.archive }}.sha256")
+          else
+            (cd dist && shasum -a 256 "${{ matrix.archive }}" > "${{ matrix.archive }}.sha256")
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+          path: dist/${{ matrix.archive }}*
+
+  publish-release:
+    name: Draft GitHub Release
+    needs: build-binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: artifacts/*
+
+  publish-pypi:
+    name: Publish icegauge-pyiceberg to PyPI (OIDC)
+    needs: build-binaries
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/icegauge-pyiceberg
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Python sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build python --outdir dist-pypi
+      - name: Publish to PyPI via Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-pypi
+
+  publish-crates:
+    name: Publish Workspace Crates to crates.io (OIDC)
+    needs: build-binaries
+    runs-on: ubuntu-latest
+    environment:
+      name: crates-io
+      url: https://crates.io/crates/icegauge-cli
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Authenticate with crates.io (OIDC)
+        uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - name: Publish crates in dependency order
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          for crate in icegauge-spec icegauge-vcr icegauge-engines icegauge-cli; do
+            if curl -sf "https://crates.io/api/v1/crates/${crate}/${VERSION}" >/dev/null; then
+              echo "${crate} ${VERSION} is already published on crates.io; skipping."
+              continue
+            fi
+            cargo publish --locked -p "$crate"
+            if [ "$crate" != "icegauge-cli" ]; then
+              sleep 25
+            fi
+          done

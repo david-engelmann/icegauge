@@ -1,0 +1,60 @@
+{
+  "id": "recorded_001",
+  "method": "GET",
+  "path": "/v1/config",
+  "query": {
+    "warehouse": "icegauge_r2"
+  },
+  "status": 200,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "host": "127.0.0.1:64096"
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "1231",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 19:58:54 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"c7325ba5-5d8d-4b15-88ff-34c8ab5370f3\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=72",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "c7325ba5-5d8d-4b15-88ff-34c8ab5370f3"
+  },
+  "response_body": {
+    "defaults": {
+      "rest-page-size": "1000",
+      "s3.delete-enabled": "false",
+      "snapshot-loading-mode": "refs"
+    },
+    "endpoints": [
+      "GET /v1/{prefix}/namespaces",
+      "GET /v1/{prefix}/namespaces/{namespace}",
+      "POST /v1/{prefix}/namespaces",
+      "POST /v1/{prefix}/namespaces/{namespace}/properties",
+      "DELETE /v1/{prefix}/namespaces/{namespace}",
+      "HEAD /v1/{prefix}/namespaces/{namespace}",
+      "GET /v1/{prefix}/namespaces/{namespace}/tables",
+      "GET /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+      "POST /v1/{prefix}/namespaces/{namespace}/tables",
+      "POST /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+      "DELETE /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+      "POST /v1/{prefix}/tables/rename",
+      "HEAD /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+      "GET /v1/{prefix}/namespaces/{namespace}/tables/{table}/credentials",
+      "POST /v1/{prefix}/namespaces/{namespace}/tables/{table}/metrics",
+      "HEAD /v1/{prefix}/namespaces/{namespace}/views/{view}",
+      "POST /v1/{prefix}/namespaces/{namespace}/tables/{table}/plan",
+      "GET /v1/{prefix}/namespaces/{namespace}/tables/{table}/plan/{plan-id}",
+      "GET /v1/{prefix}/namespaces/{namespace}/views",
+      "GET /v1/{prefix}/namespaces/{namespace}/views/{view}"
+    ],
+    "idempotency-key-lifetime": "PT1H",
+    "overrides": {
+      "prefix": "catalogs/icegauge_r2"
+    }
+  }
+}

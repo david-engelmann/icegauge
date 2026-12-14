@@ -1,0 +1,30 @@
+[package]
+name = "icegauge-vcr"
+description = "Token-scrubbing Iceberg REST HTTP recording proxy and deterministic offline replay server"
+documentation = "https://docs.rs/icegauge-vcr"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+icegauge-spec = { path = "../icegauge-spec", version = "0.1.0" }
+axum.workspace = true
+bytes.workspace = true
+http.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+proptest = "1"

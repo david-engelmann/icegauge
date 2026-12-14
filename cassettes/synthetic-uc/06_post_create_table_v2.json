@@ -1,0 +1,90 @@
+{
+  "id": "06_post_create_table_v2",
+  "method": "POST",
+  "path": "/v1/main/namespaces/icegauge_tck/tables",
+  "request_body_contains": [
+    "orders_v2_tck"
+  ],
+  "status": 200,
+  "request_headers": {
+    "authorization": "[REDACTED]",
+    "content-type": "application/json"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "metadata-location": "s3://uc-synthetic-bucket/main/icegauge_tck/orders_v2/metadata/00001-v2.metadata.json",
+    "metadata": {
+      "format-version": 2,
+      "table-uuid": "11111111-2222-3333-4444-555555555501",
+      "location": "s3://uc-synthetic-bucket/main/icegauge_tck/orders_v2",
+      "last-sequence-number": 0,
+      "last-updated-ms": 1733840000000,
+      "last-column-id": 4,
+      "current-schema-id": 0,
+      "schemas": [
+        {
+          "type": "struct",
+          "schema-id": 0,
+          "identifier-field-ids": [
+            1
+          ],
+          "fields": [
+            {
+              "id": 1,
+              "name": "order_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "total_cents",
+              "required": false,
+              "type": "long"
+            },
+            {
+              "id": 4,
+              "name": "updated_at",
+              "required": false,
+              "type": "timestamptz"
+            }
+          ]
+        }
+      ],
+      "default-spec-id": 0,
+      "partition-specs": [
+        {
+          "spec-id": 0,
+          "fields": []
+        }
+      ],
+      "last-partition-id": 999,
+      "default-sort-order-id": 0,
+      "sort-orders": [
+        {
+          "order-id": 0,
+          "fields": []
+        }
+      ],
+      "properties": {
+        "write.format.default": "parquet",
+        "write.parquet.compression-codec": "zstd"
+      },
+      "current-snapshot-id": -1,
+      "refs": {},
+      "snapshots": [],
+      "snapshot-log": [],
+      "metadata-log": []
+    },
+    "config": {
+      "catalog-origin": "https://catalog.example.test"
+    }
+  }
+}

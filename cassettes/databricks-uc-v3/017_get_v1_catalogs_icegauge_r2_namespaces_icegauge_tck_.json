@@ -1,0 +1,35 @@
+{
+  "id": "recorded_017",
+  "method": "GET",
+  "path": "/v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views",
+  "status": 200,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "host": "127.0.0.1:64096"
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "99",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 19:59:22 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"114c9dc5-eee1-4619-82d5-04d2f9d7a7db\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=38",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "114c9dc5-eee1-4619-82d5-04d2f9d7a7db"
+  },
+  "response_body": {
+    "identifiers": [
+      {
+        "name": "active_orders_view",
+        "namespace": [
+          "icegauge_tck"
+        ]
+      }
+    ],
+    "next-page-token": null
+  }
+}

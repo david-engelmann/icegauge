@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/icegauge-spec",
+    "crates/icegauge-vcr",
+    "crates/icegauge-engines",
+    "crates/icegauge-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+repository = "https://github.com/david-engelmann/icegauge"
+keywords = ["iceberg", "databricks", "conformance", "vcr", "datafusion"]
+categories = ["command-line-utilities", "database", "development-tools::testing"]
+
+[workspace.dependencies]
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+async-trait = "0.1"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+http = "1"
+regex = "1"
+tempfile = "3"
+url = "2"
+iceberg = "0.11"
+iceberg-catalog-rest = "0.11"
+iceberg-datafusion = "0.11"
+datafusion = "54"
+
+[profile.dev]
+debug = "line-tables-only"

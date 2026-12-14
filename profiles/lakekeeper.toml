@@ -1,0 +1,9 @@
+name = "lakekeeper"
+catalog_uri = "http://127.0.0.1:8181/catalog"
+warehouse = "icegauge"
+namespace = "tck"
+auth_mode = "none"
+vended_credentials = false
+enable_v3_checks = true
+enable_view_checks = true
+enable_abac_checks = false

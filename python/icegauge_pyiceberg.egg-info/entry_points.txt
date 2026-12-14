@@ -1,0 +1,2 @@
+[console_scripts]
+icegauge-pyiceberg = icegauge_pyiceberg.runner:main

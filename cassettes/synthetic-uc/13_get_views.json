@@ -1,0 +1,23 @@
+{
+  "id": "13_get_views",
+  "method": "GET",
+  "path": "/v1/main/namespaces/icegauge_tck/views",
+  "status": 200,
+  "request_headers": {
+    "authorization": "[REDACTED]"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "identifiers": [
+      {
+        "namespace": [
+          "icegauge_tck"
+        ],
+        "name": "active_orders_view"
+      }
+    ],
+    "next-page-token": null
+  }
+}

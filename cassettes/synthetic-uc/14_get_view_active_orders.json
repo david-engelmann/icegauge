@@ -1,0 +1,73 @@
+{
+  "id": "14_get_view_active_orders",
+  "method": "GET",
+  "path": "/v1/main/namespaces/icegauge_tck/views/active_orders_view",
+  "status": 200,
+  "request_headers": {
+    "authorization": "[REDACTED]"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "metadata-location": "s3://uc-synthetic-bucket/main/icegauge_tck/active_orders_view/metadata/00001.view.json",
+    "metadata": {
+      "view-uuid": "11111111-2222-3333-4444-555555555504",
+      "format-version": 1,
+      "location": "s3://uc-synthetic-bucket/main/icegauge_tck/active_orders_view",
+      "current-version-id": 1,
+      "versions": [
+        {
+          "version-id": 1,
+          "schema-id": 0,
+          "timestamp-ms": 1733840500000,
+          "summary": {
+            "engine-name": "spark",
+            "engine-version": "3.5.1"
+          },
+          "representations": [
+            {
+              "type": "sql",
+              "sql": "SELECT order_id, total_cents FROM main.icegauge_tck.orders_v2 WHERE status = 'ACTIVE' QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1",
+              "dialect": "spark"
+            }
+          ],
+          "default-catalog": "main",
+          "default-namespace": [
+            "icegauge_tck"
+          ]
+        }
+      ],
+      "version-log": [
+        {
+          "timestamp-ms": 1733840500000,
+          "version-id": 1
+        }
+      ],
+      "schemas": [
+        {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "order_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "total_cents",
+              "required": false,
+              "type": "long"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "uc.view.dialect": "spark",
+        "catalog-origin": "https://catalog.example.test"
+      }
+    }
+  }
+}

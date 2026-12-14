@@ -1,0 +1,111 @@
+{
+  "id": "09_get_table_v3_managed",
+  "method": "GET",
+  "path": "/v1/main/namespaces/icegauge_tck/tables/events_v3_managed",
+  "status": 200,
+  "request_headers": {
+    "authorization": "[REDACTED]"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "metadata-location": "s3://uc-synthetic-bucket/main/icegauge_tck/events_v3_managed/metadata/00001-v3.metadata.json",
+    "metadata": {
+      "format-version": 3,
+      "table-uuid": "11111111-2222-3333-4444-555555555502",
+      "location": "s3://uc-synthetic-bucket/main/icegauge_tck/events_v3_managed",
+      "last-sequence-number": 1,
+      "last-updated-ms": 1733840300000,
+      "last-column-id": 3,
+      "next-row-id": 1001,
+      "current-schema-id": 0,
+      "schemas": [
+        {
+          "type": "struct",
+          "schema-id": 0,
+          "identifier-field-ids": [
+            1
+          ],
+          "fields": [
+            {
+              "id": 1,
+              "name": "event_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "event_ts",
+              "required": true,
+              "type": "timestamp_ns"
+            },
+            {
+              "id": 3,
+              "name": "payload",
+              "required": false,
+              "type": "variant"
+            }
+          ]
+        }
+      ],
+      "default-spec-id": 0,
+      "partition-specs": [
+        {
+          "spec-id": 0,
+          "fields": []
+        }
+      ],
+      "last-partition-id": 999,
+      "default-sort-order-id": 0,
+      "sort-orders": [
+        {
+          "order-id": 0,
+          "fields": []
+        }
+      ],
+      "properties": {
+        "table-type": "UC_MANAGED_ICEBERG",
+        "write.delete.mode": "merge-on-read",
+        "write.update.mode": "merge-on-read",
+        "delta.enableDeletionVectors": "true",
+        "iceberg.deletion-vectors.enabled": "true",
+        "delta.enableRowTracking": "true",
+        "clusteringColumns": "[[\"event_ts\"]]"
+      },
+      "current-snapshot-id": 3001,
+      "refs": {
+        "main": {
+          "snapshot-id": 3001,
+          "type": "branch"
+        }
+      },
+      "snapshots": [
+        {
+          "snapshot-id": 3001,
+          "sequence-number": 1,
+          "timestamp-ms": 1733840300000,
+          "manifest-list": "s3://uc-synthetic-bucket/main/icegauge_tck/events_v3_managed/metadata/snap-3001.avro",
+          "summary": {
+            "operation": "append",
+            "added-data-files": "1",
+            "added-records": "1000",
+            "added-position-delete-files": "1",
+            "added-dvs": "1",
+            "total-position-deletes": "12"
+          },
+          "schema-id": 0,
+          "first-row-id": 0,
+          "added-rows": 1000
+        }
+      ],
+      "snapshot-log": [
+        {
+          "snapshot-id": 3001,
+          "timestamp-ms": 1733840300000
+        }
+      ],
+      "metadata-log": []
+    }
+  }
+}

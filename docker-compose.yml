@@ -1,0 +1,16 @@
+services:
+  lakekeeper:
+    image: quay.io/lakekeeper/catalog:latest-main
+    ports:
+      - "8181:8181"
+    environment:
+      LAKEKEEPER__AUTHZ_BACKEND: allowall
+      LAKEKEEPER__PG_ENCRYPTION_KEY: local-dev-only-key
+
+  polaris:
+    image: apache/polaris:latest
+    profiles: ["polaris"]
+    ports:
+      - "8181:8181"
+    environment:
+      POLARIS_BOOTSTRAP_CREDENTIALS: default-realm,root,s3cr3t

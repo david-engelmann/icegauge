@@ -1,0 +1,9 @@
+name = "synthetic-uc"
+catalog_uri = "http://127.0.0.1:8181"
+warehouse = "main"
+namespace = "icegauge_tck"
+auth_mode = "none"
+vended_credentials = true
+enable_v3_checks = true
+enable_view_checks = true
+enable_abac_checks = true

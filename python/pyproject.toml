@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "icegauge-pyiceberg"
+version = "0.1.0"
+description = "PyIceberg and DuckDB subprocess conformance driver for icegauge"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "David Engelmann" }]
+keywords = ["iceberg", "pyiceberg", "duckdb", "databricks", "conformance"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+  "pyiceberg[pyarrow]>=0.12.0,<0.13",
+  "duckdb>=2.0.0,<3",
+]
+
+[project.scripts]
+icegauge-pyiceberg = "icegauge_pyiceberg.runner:main"
+
+[project.urls]
+Homepage = "https://github.com/david-engelmann/icegauge"
+Repository = "https://github.com/david-engelmann/icegauge"
+Issues = "https://github.com/david-engelmann/icegauge/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["icegauge_pyiceberg*"]
+exclude = ["tests*"]

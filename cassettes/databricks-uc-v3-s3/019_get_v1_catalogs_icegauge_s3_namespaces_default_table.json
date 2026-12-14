@@ -1,0 +1,31 @@
+{
+  "id": "recorded_019",
+  "method": "GET",
+  "path": "/v1/catalogs/icegauge_s3/namespaces/default/tables",
+  "status": 200,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "content-type": "application/json",
+    "host": "127.0.0.1:53940",
+    "user-agent": "iceberg-rs/0.11.0",
+    "x-client-version": "0.14.1"
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "41",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 20:23:42 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"2a5b194c-40a9-4cc3-8ea8-7d6405c718aa\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=28",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "2a5b194c-40a9-4cc3-8ea8-7d6405c718aa"
+  },
+  "response_body": {
+    "identifiers": [],
+    "next-page-token": null
+  }
+}

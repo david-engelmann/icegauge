@@ -1,0 +1,143 @@
+{
+  "id": "12_get_table_v2_vended_creds",
+  "method": "GET",
+  "path": "/v1/main/namespaces/icegauge_tck/tables/orders_v2",
+  "match_headers": {
+    "x-iceberg-access-delegation": "vended-credentials"
+  },
+  "status": 200,
+  "request_headers": {
+    "authorization": "[REDACTED]",
+    "x-iceberg-access-delegation": "vended-credentials"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "metadata-location": "s3://uc-synthetic-bucket/main/icegauge_tck/orders_v2/metadata/00002-v2.metadata.json",
+    "metadata": {
+      "format-version": 2,
+      "table-uuid": "11111111-2222-3333-4444-555555555501",
+      "location": "s3://uc-synthetic-bucket/main/icegauge_tck/orders_v2",
+      "last-sequence-number": 2,
+      "last-updated-ms": 1733840100000,
+      "last-column-id": 4,
+      "current-schema-id": 0,
+      "schemas": [
+        {
+          "type": "struct",
+          "schema-id": 0,
+          "identifier-field-ids": [
+            1
+          ],
+          "fields": [
+            {
+              "id": 1,
+              "name": "order_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "total_cents",
+              "required": false,
+              "type": "long"
+            },
+            {
+              "id": 4,
+              "name": "updated_at",
+              "required": false,
+              "type": "timestamptz"
+            }
+          ]
+        }
+      ],
+      "default-spec-id": 0,
+      "partition-specs": [
+        {
+          "spec-id": 0,
+          "fields": []
+        }
+      ],
+      "last-partition-id": 999,
+      "default-sort-order-id": 0,
+      "sort-orders": [
+        {
+          "order-id": 0,
+          "fields": []
+        }
+      ],
+      "properties": {
+        "write.format.default": "parquet"
+      },
+      "current-snapshot-id": 2002,
+      "refs": {
+        "main": {
+          "snapshot-id": 2002,
+          "type": "branch"
+        }
+      },
+      "snapshots": [
+        {
+          "snapshot-id": 2001,
+          "sequence-number": 1,
+          "timestamp-ms": 1733840050000,
+          "manifest-list": "s3://uc-synthetic-bucket/main/icegauge_tck/orders_v2/metadata/snap-2001.avro",
+          "summary": {
+            "operation": "append",
+            "added-data-files": "2",
+            "added-records": "250"
+          },
+          "schema-id": 0
+        },
+        {
+          "snapshot-id": 2002,
+          "parent-snapshot-id": 2001,
+          "sequence-number": 2,
+          "timestamp-ms": 1733840100000,
+          "manifest-list": "s3://uc-synthetic-bucket/main/icegauge_tck/orders_v2/metadata/snap-2002.avro",
+          "summary": {
+            "operation": "append",
+            "added-data-files": "1",
+            "added-records": "100"
+          },
+          "schema-id": 0
+        }
+      ],
+      "snapshot-log": [
+        {
+          "snapshot-id": 2001,
+          "timestamp-ms": 1733840050000
+        },
+        {
+          "snapshot-id": 2002,
+          "timestamp-ms": 1733840100000
+        }
+      ],
+      "metadata-log": []
+    },
+    "config": {
+      "client.region": "us-west-2",
+      "s3.access-key-id": "[REDACTED]",
+      "s3.secret-access-key": "[REDACTED]",
+      "s3.session-token": "[REDACTED]"
+    },
+    "storage-credentials": [
+      {
+        "prefix": "s3://uc-synthetic-bucket/main/icegauge_tck/orders_v2",
+        "config": {
+          "client.region": "us-west-2",
+          "s3.access-key-id": "[REDACTED]",
+          "s3.secret-access-key": "[REDACTED]",
+          "s3.session-token": "[REDACTED]"
+        }
+      }
+    ]
+  }
+}

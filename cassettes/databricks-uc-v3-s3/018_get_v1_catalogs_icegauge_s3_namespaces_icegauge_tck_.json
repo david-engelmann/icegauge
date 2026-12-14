@@ -1,0 +1,132 @@
+{
+  "id": "recorded_018",
+  "method": "GET",
+  "path": "/v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/abac_customers",
+  "status": 200,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "host": "127.0.0.1:53940"
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "3487",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 20:23:41 GMT",
+    "etag": "W/\"d2307c2c\"",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"8f9f82e8-4acc-4bfa-a1af-21cd81cca67a\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=222",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "8f9f82e8-4acc-4bfa-a1af-21cd81cca67a"
+  },
+  "response_body": {
+    "config": {
+      "scan-planning-mode": "server"
+    },
+    "metadata": {
+      "current-schema-id": 0,
+      "current-snapshot-id": 3913645210312477834,
+      "default-sort-order-id": 0,
+      "default-spec-id": 0,
+      "format-version": 2,
+      "last-column-id": 3,
+      "last-partition-id": 999,
+      "last-sequence-number": 1,
+      "last-updated-ms": 1797193408891,
+      "location": "s3://dbstorage-prod-zezjdtgkoi/uc/7625d796-4eac-4577-9119-ba895a1a1bbc/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/__unitystorage/catalogs/e0c3ae10-fec1-44dd-94a9-201322f4aecd/tables/508b94fc-3f58-4543-a445-20e60ad7afed/_iceberg",
+      "metadata-log": [
+        {
+          "metadata-file": "s3://dbstorage-prod-zezjdtgkoi/uc/7625d796-4eac-4577-9119-ba895a1a1bbc/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/__unitystorage/catalogs/e0c3ae10-fec1-44dd-94a9-201322f4aecd/tables/508b94fc-3f58-4543-a445-20e60ad7afed/_iceberg/metadata/00000-a4d0e972-0c5c-4cd9-a911-b0989d34bb31.gz.metadata.json",
+          "timestamp-ms": 1797193406544
+        }
+      ],
+      "partition-specs": [
+        {
+          "fields": [],
+          "spec-id": 0
+        }
+      ],
+      "partition-statistics": [],
+      "properties": {
+        "databricks.internal.autoUpgrades.delta.feature.catalogManaged": "supported",
+        "gc.enabled": "false",
+        "history.expire.max-snapshot-age-ms": "0",
+        "history.expire.min-snapshots-to-keep": "100",
+        "io.unitycatalog.metastoreId": "79eae0a2-15aa-4d4d-a30c-a61f5738dc81",
+        "io.unitycatalog.tableId": "508b94fc-3f58-4543-a445-20e60ad7afed",
+        "schema.name-mapping.default": "[ {\n  \"field-id\" : 1,\n  \"names\" : [ \"customer_id\" ]\n}, {\n  \"field-id\" : 2,\n  \"names\" : [ \"region\" ]\n}, {\n  \"field-id\" : 3,\n  \"names\" : [ \"email\" ]\n} ]",
+        "write.data.path": "s3://dbstorage-prod-zezjdtgkoi/uc/7625d796-4eac-4577-9119-ba895a1a1bbc/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/__unitystorage/catalogs/e0c3ae10-fec1-44dd-94a9-201322f4aecd/tables/508b94fc-3f58-4543-a445-20e60ad7afed",
+        "write.metadata.compression-codec": "gzip",
+        "write.metadata.path": "s3://dbstorage-prod-zezjdtgkoi/uc/7625d796-4eac-4577-9119-ba895a1a1bbc/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/__unitystorage/catalogs/e0c3ae10-fec1-44dd-94a9-201322f4aecd/tables/508b94fc-3f58-4543-a445-20e60ad7afed/_iceberg/metadata",
+        "write.object-storage.enabled": "true",
+        "write.parquet.compression-codec": "zstd",
+        "write.summary.partition-limit": "100",
+        "write.wap.enabled": "false"
+      },
+      "refs": {
+        "main": {
+          "snapshot-id": 3913645210312477834,
+          "type": "branch"
+        }
+      },
+      "schemas": [
+        {
+          "fields": [
+            {
+              "id": 1,
+              "name": "customer_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "region",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "email",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "schema-id": 0,
+          "type": "struct"
+        }
+      ],
+      "snapshot-log": [
+        {
+          "snapshot-id": 3913645210312477834,
+          "timestamp-ms": 1797193408820
+        }
+      ],
+      "snapshots": [
+        {
+          "manifest-list": "s3://dbstorage-prod-zezjdtgkoi/uc/7625d796-4eac-4577-9119-ba895a1a1bbc/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/__unitystorage/catalogs/e0c3ae10-fec1-44dd-94a9-201322f4aecd/tables/508b94fc-3f58-4543-a445-20e60ad7afed/_iceberg/metadata/snap-3913645210312477834-1-7ca5b196-734e-4180-9c2a-e9e9d1f83751.avro",
+          "schema-id": 0,
+          "sequence-number": 1,
+          "snapshot-id": 3913645210312477834,
+          "summary": {
+            "operation": "append",
+            "total-equality-deletes": "0"
+          },
+          "timestamp-ms": 1797193408820
+        }
+      ],
+      "sort-orders": [
+        {
+          "fields": [],
+          "order-id": 0
+        }
+      ],
+      "statistics": [],
+      "table-uuid": "3237b212-33ff-4a78-917b-c044661a8f33"
+    },
+    "metadata-location": "s3://dbstorage-prod-zezjdtgkoi/uc/7625d796-4eac-4577-9119-ba895a1a1bbc/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/__unitystorage/catalogs/e0c3ae10-fec1-44dd-94a9-201322f4aecd/tables/508b94fc-3f58-4543-a445-20e60ad7afed/_iceberg/metadata/00001-123d6cc1-aff4-43d1-8faa-12d665db5c7a.gz.metadata.json",
+    "storage-credentials": []
+  }
+}

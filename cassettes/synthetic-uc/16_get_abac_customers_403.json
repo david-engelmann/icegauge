@@ -1,0 +1,19 @@
+{
+  "id": "16_get_abac_customers_403",
+  "method": "GET",
+  "path": "/v1/main/namespaces/icegauge_tck/tables/abac_customers",
+  "status": 403,
+  "request_headers": {
+    "authorization": "[REDACTED]"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "error": {
+      "message": "Access denied: table main.icegauge_tck.abac_customers has active Unity Catalog ABAC row filter / column mask policies unsupported via external Iceberg REST read",
+      "type": "ForbiddenException",
+      "code": 403
+    }
+  }
+}

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Build, Lint, Test & Docs (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test workspace (offline fixtures & replay)
+        run: cargo test --workspace
+      - name: Documentation build
+        run: cargo doc --workspace --no-deps
+
+  msrv:
+    name: MSRV Check (1.95)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Check workspace against MSRV 1.95
+        run: cargo check --workspace --all-targets
+
+  supply-chain:
+    name: Supply Chain (cargo-deny)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          arguments: check
+
+  fixtures-and-python:
+    name: Secret Scan, Cassettes & Python Runner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Verify all committed cassettes have zero leaked secrets
+        run: |
+          for dir in cassettes/synthetic-uc cassettes/databricks-uc-v3 cassettes/databricks-uc-v3-s3; do
+            cargo run -p icegauge-cli -- verify-cassettes --cassettes "$dir"
+          done
+      - name: Verify all cassettes, reports, and docs pass output secret scan
+        run: |
+          cargo run -p icegauge-cli -- verify-outputs \
+            --path cassettes \
+            --path reports \
+            --path README.md \
+            --path COMPATIBILITY.md \
+            --path SECURITY.md \
+            --path CHANGELOG.md
+      - name: Syntax check, test & package Python subprocess runner
+        run: |
+          python3 -m py_compile python/icegauge_pyiceberg/runner.py
+          python3 -m unittest discover -s python/tests -v
+          python3 -m pip install --upgrade build
+          python3 -m build python --outdir /tmp/dist-pypi

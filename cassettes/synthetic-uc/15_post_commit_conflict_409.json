@@ -1,0 +1,23 @@
+{
+  "id": "15_post_commit_conflict_409",
+  "method": "POST",
+  "path": "/v1/main/namespaces/icegauge_tck/tables/orders_v2",
+  "request_body_contains": [
+    "999999"
+  ],
+  "status": 409,
+  "request_headers": {
+    "authorization": "[REDACTED]",
+    "content-type": "application/json"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "error": {
+      "message": "Requirement failed: current snapshot changed (expected 999999, actual 2002)",
+      "type": "CommitFailedException",
+      "code": 409
+    }
+  }
+}

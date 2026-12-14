@@ -1,0 +1,26 @@
+{
+  "id": "recorded_007",
+  "method": "DELETE",
+  "path": "/v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2_tck",
+  "status": 204,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "content-type": "application/json",
+    "host": "127.0.0.1:64096",
+    "user-agent": "iceberg-rs/0.11.0",
+    "x-client-version": "0.14.1"
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "date": "Sun, 13 Dec 2026 19:59:01 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"989b24c5-14ad-4e68-99b8-df8280b78e39\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=159",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "989b24c5-14ad-4e68-99b8-df8280b78e39"
+  },
+  "response_body": null
+}

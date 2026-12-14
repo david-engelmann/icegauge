@@ -1,0 +1,22 @@
+# Databricks Unity Catalog Iceberg REST profile
+#
+# Supported Databricks authentication paths (export before running `icegauge`):
+#   1. Personal Access Token (PAT) or OAuth access key (`icegauge` sends HTTP `Bearer` auth):
+#        export DATABRICKS_TOKEN="dapi..."
+#        # or inline via Databricks CLI OAuth profile:
+#        #   DATABRICKS_TOKEN="$(databricks auth token -p explorer -o json | jq -r .access_token)"
+#   2. Workspace OAuth M2M Service Principal (token endpoint at /oidc/v1/token):
+#        export DATABRICKS_CLIENT_ID="<sp-application-id>"
+#        export DATABRICKS_CLIENT_SECRET="<sp-oauth-secret>"
+#        export DATABRICKS_OAUTH_TOKEN_URI="https://${DATABRICKS_HOST}/oidc/v1/token"
+#   Note: Unity Catalog does NOT expose the deprecated Iceberg REST /v1/oauth/tokens endpoint.
+
+name = "unity-catalog"
+catalog_uri = "https://${DATABRICKS_HOST}/api/2.1/unity-catalog/iceberg-rest"
+warehouse = "icegauge_r2"
+namespace = "icegauge_tck"
+auth_mode = "oauth2"
+vended_credentials = true
+enable_v3_checks = true
+enable_view_checks = true
+enable_abac_checks = true

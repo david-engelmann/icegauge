@@ -1,0 +1,51 @@
+# cargo-deny configuration for `icegauge`
+# Audits dependency licenses, security advisories, duplicate/banned crates, and sources.
+
+[graph]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+]
+
+[advisories]
+version = 2
+ignore = [
+    # Transitive `unmaintained` warnings (not security vulnerabilities) pulled in by upstream
+    # `iceberg 0.11` / `datafusion 54` / `tempfile` / `tracing-subscriber` dependency trees:
+    { id = "RUSTSEC-2026-0543", reason = "chrono marked unmaintained; transitive via iceberg/datafusion" },
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz marked unmaintained; transitive via datafusion" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime marked unmaintained; transitive via hyper/datafusion" },
+    { id = "RUSTSEC-2024-0436", reason = "paste marked unmaintained; transitive via iceberg/datafusion macros" },
+]
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "0BSD",
+    # Used by `libbz2-rs-sys` (via `bzip2` <- `async-compression` <- `datafusion-datasource`)
+    "bzip2-1.0.6",
+]
+confidence-threshold = 0.8
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

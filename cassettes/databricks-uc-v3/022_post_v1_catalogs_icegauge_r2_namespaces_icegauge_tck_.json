@@ -1,0 +1,53 @@
+{
+  "id": "recorded_022",
+  "method": "POST",
+  "path": "/v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2",
+  "request_body_contains": [
+    "999999"
+  ],
+  "status": 409,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "content-length": "171",
+    "content-type": "application/json",
+    "host": "127.0.0.1:64096"
+  },
+  "request_body": {
+    "requirements": [
+      {
+        "ref": "main",
+        "snapshot-id": 999999,
+        "type": "assert-ref-snapshot-id"
+      }
+    ],
+    "updates": [
+      {
+        "action": "set-properties",
+        "updates": {
+          "icegauge.conflict_probe": "true"
+        }
+      }
+    ]
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "202",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 19:59:23 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"cedb03c0-07b6-4ff8-af3c-b84c7c287259\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=40",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "cedb03c0-07b6-4ff8-af3c-b84c7c287259"
+  },
+  "response_body": {
+    "error": {
+      "code": 409,
+      "message": "Requirement failed: branch main has changed: expected id 999999 != 671442672318935851 (request_id: cedb03c0-07b6-4ff8-af3c-b84c7c287259)",
+      "type": "CommitFailedException"
+    }
+  }
+}

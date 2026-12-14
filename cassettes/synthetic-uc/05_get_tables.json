@@ -1,0 +1,35 @@
+{
+  "id": "05_get_tables",
+  "method": "GET",
+  "path": "/v1/main/namespaces/icegauge_tck/tables",
+  "status": 200,
+  "request_headers": {
+    "authorization": "[REDACTED]"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "identifiers": [
+      {
+        "namespace": [
+          "icegauge_tck"
+        ],
+        "name": "orders_v2"
+      },
+      {
+        "namespace": [
+          "icegauge_tck"
+        ],
+        "name": "events_v3_managed"
+      },
+      {
+        "namespace": [
+          "icegauge_tck"
+        ],
+        "name": "clustered_v3"
+      }
+    ],
+    "next-page-token": null
+  }
+}

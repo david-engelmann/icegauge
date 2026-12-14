@@ -1,0 +1,72 @@
+{
+  "id": "recorded_006",
+  "method": "POST",
+  "path": "/v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables",
+  "request_body_contains": [
+    "orders_v2_tck"
+  ],
+  "status": 403,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "content-length": "340",
+    "content-type": "application/json",
+    "host": "127.0.0.1:53940",
+    "user-agent": "iceberg-rs/0.11.0",
+    "x-client-version": "0.14.1"
+  },
+  "request_body": {
+    "name": "orders_v2_tck",
+    "schema": {
+      "fields": [
+        {
+          "id": 1,
+          "name": "order_id",
+          "required": true,
+          "type": "long"
+        },
+        {
+          "id": 2,
+          "name": "status",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "id": 3,
+          "name": "total_cents",
+          "required": false,
+          "type": "long"
+        },
+        {
+          "id": 4,
+          "name": "updated_at",
+          "required": false,
+          "type": "timestamptz"
+        }
+      ],
+      "schema-id": 0,
+      "type": "struct"
+    },
+    "stage-create": false
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "150",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 20:23:35 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"c8f72725-582d-45c2-baa6-9b83daf6faf3\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=46",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "c8f72725-582d-45c2-baa6-9b83daf6faf3"
+  },
+  "response_body": {
+    "error": {
+      "code": 403,
+      "message": "Not authorized to make this request. (request_id: c8f72725-582d-45c2-baa6-9b83daf6faf3)",
+      "type": "ForbiddenException"
+    }
+  }
+}

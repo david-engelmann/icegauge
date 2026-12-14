@@ -1,0 +1,84 @@
+{
+  "id": "recorded_018",
+  "method": "GET",
+  "path": "/v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views/active_orders_view",
+  "status": 200,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "host": "127.0.0.1:64096"
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "831",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 19:59:22 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"39f6020f-cdb7-49fe-8407-59b68ef329cf\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=39",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "39f6020f-cdb7-49fe-8407-59b68ef329cf"
+  },
+  "response_body": {
+    "metadata": {
+      "current-version-id": 1,
+      "format-version": 1,
+      "location": "uc://bc5cf2ad-c2c7-4686-b7db-9562ef47510a",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "id": 1,
+              "name": "order_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "total_cents",
+              "required": false,
+              "type": "long"
+            }
+          ],
+          "schema-id": 0,
+          "type": "struct"
+        }
+      ],
+      "version-log": [
+        {
+          "timestamp-ms": 1797191790768,
+          "version-id": 1
+        }
+      ],
+      "versions": [
+        {
+          "default-catalog": "workspace",
+          "default-namespace": [
+            "default"
+          ],
+          "representations": [
+            {
+              "dialect": "spark",
+              "sql": "SELECT order_id, status, total_cents\nFROM icegauge_r2.icegauge_tck.orders_v2\nWHERE status = 'PAID'",
+              "type": "sql"
+            }
+          ],
+          "schema-id": 0,
+          "summary": {},
+          "timestamp-ms": 1797191790768,
+          "version-id": 1
+        }
+      ],
+      "view-uuid": "bc5cf2ad-c2c7-4686-b7db-9562ef47510a"
+    },
+    "metadata-location": "uc://bc5cf2ad-c2c7-4686-b7db-9562ef47510a/1"
+  }
+}

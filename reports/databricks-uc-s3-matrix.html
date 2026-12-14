@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>icegauge Compatibility Matrix — unity-catalog-s3</title>
+<style>
+:root {
+  --bg: #ffffff; --surface: #f6f8fa; --surface-alt: #eef2f6; --border: #d0d7de; --text: #1f2328; --muted: #59636e;
+  --pass-bg: #dafbe1; --pass-fg: #116329; --pass-bar: #1a7f37;
+  --fail-bg: #ffebe9; --fail-fg: #cf222e; --fail-bar: #cf222e;
+  --unsup-bg: #fff8c5; --unsup-fg: #9a6700; --unsup-bar: #bf8700;
+  --skip-bg: #eaeef2; --skip-fg: #59636e; --skip-bar: #8c959f;
+  --accent: #0969da; --accent-soft: rgba(9, 105, 218, 0.12);
+  --shadow: 0 1px 2px rgba(31, 35, 40, 0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --pass-bg: #12261e; --pass-fg: #3fb950; --pass-bar: #2ea043;
+    --fail-bg: #2d1418; --fail-fg: #f85149; --fail-bar: #f85149;
+    --unsup-bg: #2c2210; --unsup-fg: #d29922; --unsup-bar: #d29922;
+    --skip-bg: #21262d; --skip-fg: #8b949e; --skip-bar: #484f58;
+    --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+  --pass-bg: #12261e; --pass-fg: #3fb950; --pass-bar: #2ea043;
+  --fail-bg: #2d1418; --fail-fg: #f85149; --fail-bar: #f85149;
+  --unsup-bg: #2c2210; --unsup-fg: #d29922; --unsup-bar: #d29922;
+  --skip-bg: #21262d; --skip-fg: #8b949e; --skip-bar: #484f58;
+  --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 1.75rem 1.5rem 2.5rem; background: var(--bg); color: var(--text); line-height: 1.5; }
+.container { max-width: 1320px; margin: 0 auto; }
+.topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.topbar h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.015em; }
+.subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.15rem; }
+.header-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.action-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.83rem; font-weight: 500; box-shadow: var(--shadow); }
+.action-btn:hover { border-color: var(--accent); color: var(--accent); }
+.meta { color: var(--muted); font-size: 0.84rem; margin-bottom: 1.35rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.65rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.meta code { color: var(--text); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.95rem 1rem; box-shadow: var(--shadow); }
+.card h3 { margin: 0 0 0.2rem 0; font-size: 1rem; }
+.card .ver { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 0.55rem; word-break: break-word; }
+.card .counts { display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: 0.78rem; }
+.bar { height: 7px; display: flex; border-radius: 999px; overflow: hidden; background: var(--skip-bg); margin: 0.65rem 0 0.4rem 0; }
+.bar-pass { background: var(--pass-bar); }
+.bar-fail { background: var(--fail-bar); }
+.bar-unsup { background: var(--unsup-bar); }
+.bar-skip { background: var(--skip-bar); }
+.toolbar { display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1rem; padding: 0.75rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.filter-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-right: 0.15rem; }
+.filter-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.65rem; cursor: pointer; font-size: 0.82rem; }
+.filter-btn:hover { border-color: var(--accent); }
+.filter-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.search-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+#search-input { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.38rem 0.65rem; font-size: 0.84rem; min-width: 240px; }
+#search-input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.row-count { font-size: 0.8rem; color: var(--muted); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0; }
+th, td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }
+th:last-child, td:last-child { border-right: none; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface); }
+thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-alt); font-weight: 600; white-space: nowrap; border-bottom: 2px solid var(--border); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+.badge { display: inline-block; padding: 0.12rem 0.48rem; border-radius: 999px; font-weight: 600; font-size: 0.73rem; letter-spacing: 0.01em; }
+.badge-PASS { background: var(--pass-bg); color: var(--pass-fg); }
+.badge-FAIL { background: var(--fail-bg); color: var(--fail-fg); }
+.badge-UNSUPPORTED { background: var(--unsup-bg); color: var(--unsup-fg); }
+.badge-SKIPPED { background: var(--skip-bg); color: var(--skip-fg); }
+.lat { color: var(--muted); font-size: 0.76rem; margin-top: 0.22rem; display: block; }
+details { margin-top: 0.4rem; border-radius: 6px; }
+details.highlight { outline: 2px solid var(--accent); outline-offset: 2px; }
+summary { cursor: pointer; color: var(--accent); font-size: 0.77rem; font-weight: 500; user-select: none; }
+.ev-box { margin-top: 0.35rem; padding: 0.45rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.ev-head { display: flex; justify-content: flex-end; margin-bottom: 0.25rem; }
+.copy-btn { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0.14rem 0.45rem; font-size: 0.72rem; cursor: pointer; }
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+pre { background: var(--bg); border: 1px solid var(--border); padding: 0.45rem; border-radius: 5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0.3rem 0 0 0; max-width: 420px; }
+.empty-state { padding: 1.5rem; text-align: center; color: var(--muted); display: none; }
+tr.hidden { display: none; }
+@media print {
+  body { padding: 0; background: #ffffff; color: #1f2328; }
+  .header-actions, .toolbar, .copy-btn { display: none !important; }
+  .table-wrap { overflow: visible; border: none; box-shadow: none; }
+  thead th { position: static; }
+}
+@media (max-width: 720px) {
+  body { padding: 1rem 0.75rem; }
+  #search-input { min-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="topbar"><div><h1>icegauge Compatibility Matrix</h1><div class="subtitle">Multi-engine Iceberg REST conformance &amp; diagnostic matrix</div></div><div class="header-actions"><button type="button" id="theme-toggle" class="action-btn" onclick="toggleTheme()">Toggle Theme</button><button type="button" class="action-btn" onclick="window.print()">Print / PDF</button></div></div>
+<div class="meta"><span><strong>Profile:</strong> <code>unity-catalog-s3</code></span><span><strong>Warehouse:</strong> <code>icegauge_s3</code></span><span><strong>Namespace:</strong> <code>icegauge_tck</code></span><span><strong>Catalog:</strong> <code>https://catalog.example.test/api/2.1/unity-catalog/iceberg-rest</code></span><span><strong>Generated:</strong> <code>2026-12-13T20:24:03.832398+00:00</code></span></div>
+<div class="cards">
+<div class="card"><h3><code>iceberg-rust</code></h3><div class="ver">v0.11.0 &middot; available=yes</div><div class="counts"><span class="badge badge-PASS">10 PASS</span><span class="badge badge-FAIL">3 FAIL</span><span class="badge badge-UNSUPPORTED">4 UNSUP</span><span class="badge badge-SKIPPED">0 SKIP</span></div><div class="bar" aria-label="Check status breakdown"><div class="bar-pass" style="width:58.82%"></div><div class="bar-fail" style="width:17.65%"></div><div class="bar-unsup" style="width:23.53%"></div><div class="bar-skip" style="width:0.00%"></div></div><span class="lat">p50 253.79 ms / p95 703.40 ms</span></div>
+<div class="card"><h3><code>datafusion</code></h3><div class="ver">v54.2.0 (iceberg-datafusion 0.11.0) &middot; available=yes</div><div class="counts"><span class="badge badge-PASS">10 PASS</span><span class="badge badge-FAIL">3 FAIL</span><span class="badge badge-UNSUPPORTED">4 UNSUP</span><span class="badge badge-SKIPPED">0 SKIP</span></div><div class="bar" aria-label="Check status breakdown"><div class="bar-pass" style="width:58.82%"></div><div class="bar-fail" style="width:17.65%"></div><div class="bar-unsup" style="width:23.53%"></div><div class="bar-skip" style="width:0.00%"></div></div><span class="lat">p50 149.57 ms / p95 1019.22 ms</span></div>
+<div class="card"><h3><code>duckdb</code></h3><div class="ver">v2.0.1 &middot; available=yes</div><div class="counts"><span class="badge badge-PASS">9 PASS</span><span class="badge badge-FAIL">0 FAIL</span><span class="badge badge-UNSUPPORTED">8 UNSUP</span><span class="badge badge-SKIPPED">0 SKIP</span></div><div class="bar" aria-label="Check status breakdown"><div class="bar-pass" style="width:52.94%"></div><div class="bar-fail" style="width:0.00%"></div><div class="bar-unsup" style="width:47.06%"></div><div class="bar-skip" style="width:0.00%"></div></div><span class="lat">p50 180.49 ms / p95 491.66 ms</span></div>
+<div class="card"><h3><code>pyiceberg</code></h3><div class="ver">v0.12.0 &middot; available=yes</div><div class="counts"><span class="badge badge-PASS">6 PASS</span><span class="badge badge-FAIL">3 FAIL</span><span class="badge badge-UNSUPPORTED">8 UNSUP</span><span class="badge badge-SKIPPED">0 SKIP</span></div><div class="bar" aria-label="Check status breakdown"><div class="bar-pass" style="width:35.29%"></div><div class="bar-fail" style="width:17.65%"></div><div class="bar-unsup" style="width:47.06%"></div><div class="bar-skip" style="width:0.00%"></div></div><span class="lat">p50 188.16 ms / p95 792.94 ms</span></div>
+</div>
+<div class="toolbar">
+<div class="toolbar-row"><div class="filters" role="group" aria-label="Filter by suite"><span class="filter-label">Suite:</span><button type="button" class="filter-btn active" data-suite-btn="all" onclick="setSuite('all', this)">All Suites</button>
+<button type="button" class="filter-btn" data-suite-btn="discovery" onclick="setSuite('discovery', this)">1. Discovery &amp; OAuth/REST Config</button><button type="button" class="filter-btn" data-suite-btn="v2-core" onclick="setSuite('v2-core', this)">2. Iceberg v2 Core</button><button type="button" class="filter-btn" data-suite-btn="v3-uc" onclick="setSuite('v3-uc', this)">3. Iceberg v3 &amp; UC Managed Iceberg</button><button type="button" class="filter-btn" data-suite-btn="views-credentials" onclick="setSuite('views-credentials', this)">4. External UC Views &amp; Credential Vending</button><button type="button" class="filter-btn" data-suite-btn="concurrency-abac" onclick="setSuite('concurrency-abac', this)">5. Optimistic Concurrency &amp; ABAC</button></div><div class="search-wrap"><input id="search-input" type="search" placeholder="Search checks, engines, errors..." aria-label="Search checks" oninput="setSearch(this.value)"><button type="button" id="toggle-evidence" class="action-btn" onclick="toggleAllEvidence()">Expand All Evidence</button></div></div>
+<div class="toolbar-row"><div class="filters" role="group" aria-label="Filter by verdict"><span class="filter-label">Verdict:</span><button type="button" class="filter-btn active" data-status-btn="all" onclick="setStatus('all', this)">All Verdicts</button><button type="button" class="filter-btn" data-status-btn="fail" onclick="setStatus('fail', this)">Has FAIL</button><button type="button" class="filter-btn" data-status-btn="unsupported" onclick="setStatus('unsupported', this)">Has UNSUPPORTED</button><button type="button" class="filter-btn" data-status-btn="pass" onclick="setStatus('pass', this)">All PASS</button></div><span id="row-count" class="row-count"></span></div>
+</div>
+<div class="table-wrap"><table id="matrix"><thead><tr><th>Suite</th><th>Check</th><th>Description</th>
+<th><code>iceberg-rust</code></th><th><code>datafusion</code></th><th><code>duckdb</code></th><th><code>pyiceberg</code></th></tr></thead><tbody>
+<tr data-suite="discovery" data-has-fail="false" data-has-unsup="false" data-all-pass="true"><td><code>discovery</code></td><td><code>disc.config</code></td><td>REST /v1/config discovery</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">285.46 / 285.46 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">1019.22 / 1019.22 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">152.88 / 152.88 ms</span><details id="ev-disc-config-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/config?warehouse=icegauge_s3</pre><pre>Response: GET /v1/config?warehouse=icegauge_s3 HTTP 200 (attached iccat)</pre><span class="lat">Notes: GET /v1/config?warehouse=icegauge_s3 HTTP 200 (attached iccat)</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">140.32 / 140.32 ms</span><details id="ev-disc-config-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/config?warehouse=icegauge_s3</pre><pre>Response: GET /v1/config?warehouse=icegauge_s3 HTTP 200</pre><span class="lat">Notes: GET /v1/config?warehouse=icegauge_s3 HTTP 200</span></div></div></details></td></tr>
+<tr data-suite="discovery" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>discovery</code></td><td><code>disc.oauth_token</code></td><td>OAuth2 token exchange</td>
+<td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">118.92 / 118.92 ms</span><details id="ev-disc-oauth_token-iceberg-rust"><summary>HTTP 404</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/oauth/tokens</pre><pre>Response: Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported</pre><pre>ErrorModel:
+{
+  &quot;error&quot;: {
+    &quot;code&quot;: 404,
+    &quot;message&quot;: &quot;{\&quot;details\&quot;:[{\&quot;@type\&quot;:\&quot;type.googleapis.com/google.rpc.RequestInfo\&quot;,\&quot;request_id\&quot;:\&quot;ff277645-52f8-4f81-a4df-013a27f98388\&quot;,\&quot;serving_data\&quot;:\&quot;\&quot;}],\&quot;error_code\&quot;:\&quot;ENDPOINT_NOT_FOUND\&quot;,\&quot;message\&quot;:\&quot;No API found for &#39;POST /unity-catalog/iceberg-rest/v1/oauth/tokens&#39;\&quot;}&quot;,
+    &quot;type&quot;: &quot;HttpError&quot;
+  }
+}</pre><pre>Stderr: Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — see https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)</pre><span class="lat">Notes: Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">106.42 / 106.42 ms</span><details id="ev-disc-oauth_token-datafusion"><summary>HTTP 404</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/oauth/tokens</pre><pre>Response: Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported</pre><pre>ErrorModel:
+{
+  &quot;error&quot;: {
+    &quot;code&quot;: 404,
+    &quot;message&quot;: &quot;{\&quot;details\&quot;:[{\&quot;@type\&quot;:\&quot;type.googleapis.com/google.rpc.RequestInfo\&quot;,\&quot;request_id\&quot;:\&quot;77aebf2c-e73d-47ed-988c-87ee7ce4edc1\&quot;,\&quot;serving_data\&quot;:\&quot;\&quot;}],\&quot;error_code\&quot;:\&quot;ENDPOINT_NOT_FOUND\&quot;,\&quot;message\&quot;:\&quot;No API found for &#39;POST /unity-catalog/iceberg-rest/v1/oauth/tokens&#39;\&quot;}&quot;,
+    &quot;type&quot;: &quot;HttpError&quot;
+  }
+}</pre><pre>Stderr: Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — see https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)</pre><span class="lat">Notes: Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">111.02 / 111.02 ms</span><details id="ev-disc-oauth_token-duckdb"><summary>HTTP 404</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/oauth/tokens</pre><pre>Response: Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)</pre><pre>ErrorModel:
+{
+  &quot;details&quot;: [
+    {
+      &quot;@type&quot;: &quot;type.googleapis.com/google.rpc.RequestInfo&quot;,
+      &quot;request_id&quot;: &quot;83134052-0313-4ebe-a156-af9a9d963ac1&quot;,
+      &quot;serving_data&quot;: &quot;&quot;
+    }
+  ],
+  &quot;error_code&quot;: &quot;ENDPOINT_NOT_FOUND&quot;,
+  &quot;message&quot;: &quot;No API found for &#39;POST /unity-catalog/iceberg-rest/v1/oauth/tokens&#39;&quot;
+}</pre><pre>Stderr: Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)</pre><span class="lat">Notes: Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">108.25 / 108.25 ms</span><details id="ev-disc-oauth_token-pyiceberg"><summary>HTTP 404</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/oauth/tokens</pre><pre>Response: Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)</pre><pre>ErrorModel:
+{
+  &quot;details&quot;: [
+    {
+      &quot;@type&quot;: &quot;type.googleapis.com/google.rpc.RequestInfo&quot;,
+      &quot;request_id&quot;: &quot;eebca5f6-2b9f-4ccb-b465-05cd2e7a31b5&quot;,
+      &quot;serving_data&quot;: &quot;&quot;
+    }
+  ],
+  &quot;error_code&quot;: &quot;ENDPOINT_NOT_FOUND&quot;,
+  &quot;message&quot;: &quot;No API found for &#39;POST /unity-catalog/iceberg-rest/v1/oauth/tokens&#39;&quot;
+}</pre><pre>Stderr: Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)</pre><span class="lat">Notes: Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported</span></div></div></details></td></tr>
+<tr data-suite="discovery" data-has-fail="false" data-has-unsup="false" data-all-pass="true"><td><code>discovery</code></td><td><code>disc.list_namespaces</code></td><td>List &amp; load namespaces</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">419.75 / 419.75 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">4.60 / 4.60 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">151.78 / 151.78 ms</span><details id="ev-disc-list_namespaces-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: SELECT DISTINCT schema_name FROM duckdb_schemas() WHERE database_name = &#39;iccat&#39;</pre><pre>Response: DuckDB 2.0.1 duckdb-iceberg resolved namespace `icegauge_tck`</pre><span class="lat">Notes: DuckDB 2.0.1 duckdb-iceberg resolved namespace `icegauge_tck`</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">147.01 / 147.01 ms</span><details id="ev-disc-list_namespaces-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces</pre><pre>Response: listed 3 namespace(s) via pyiceberg</pre><span class="lat">Notes: listed 3 namespace(s) via pyiceberg</span></div></div></details></td></tr>
+<tr data-suite="v2-core" data-has-fail="true" data-has-unsup="true" data-all-pass="false"><td><code>v2-core</code></td><td><code>v2.create_table</code></td><td>Create Iceberg v2 table</td>
+<td><span class="badge badge-FAIL">FAIL</span><span class="lat">181.90 / 181.90 ms</span><details id="ev-v2-create_table-iceberg-rust"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables (orders_v2_tck)</pre><pre>Response: Unexpected: Received response with unexpected status code</pre><pre>Stderr: Unexpected: Received response with unexpected status code</pre></div></div></details></td><td><span class="badge badge-FAIL">FAIL</span><span class="lat">131.88 / 131.88 ms</span><details id="ev-v2-create_table-datafusion"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables (orders_v2_tck)</pre><pre>Response: Unexpected: Received response with unexpected status code</pre><pre>Stderr: Unexpected: Received response with unexpected status code</pre></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">0.01 / 0.01 ms</span><details id="ev-v2-create_table-duckdb"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: duckdb v2.create_table</pre><pre>Response: duckdb 2.0.1 duckdb-iceberg REST DDL write support unimplemented for external create (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><pre>Stderr: duckdb 2.0.1 duckdb-iceberg REST DDL write support unimplemented for external create (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><span class="lat">Notes: Unsupported in duckdb 2.0.1</span></div></div></details></td><td><span class="badge badge-FAIL">FAIL</span><span class="lat">409.07 / 409.07 ms</span><details id="ev-v2-create_table-pyiceberg"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: pyiceberg v2.create_table</pre><pre>Response: ForbiddenException: Not authorized to make this request. (request_id: 63b69481-0b91-4d2a-a68c-a00114ebf478)</pre><pre>Stderr: ForbiddenException: Not authorized to make this request. (request_id: 63b69481-0b91-4d2a-a68c-a00114ebf478)</pre></div></div></details></td></tr>
+<tr data-suite="v2-core" data-has-fail="false" data-has-unsup="false" data-all-pass="true"><td><code>v2-core</code></td><td><code>v2.load_table</code></td><td>Load v2 table &amp; list tables</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">453.97 / 453.97 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">149.57 / 149.57 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">315.21 / 315.21 ms</span><details id="ev-v2-load_table-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: DESCRIBE iccat.icegauge_tck.orders_v2</pre><pre>Response: DuckDB 2.0.1 loaded v2 table schema (4 columns)</pre><span class="lat">Notes: DuckDB 2.0.1 loaded v2 table schema (4 columns)</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">792.94 / 792.94 ms</span><details id="ev-v2-load_table-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2</pre><pre>Response: loaded v2 table via pyiceberg</pre><span class="lat">Notes: loaded v2 table via pyiceberg</span></div></div></details></td></tr>
+<tr data-suite="v2-core" data-has-fail="true" data-has-unsup="true" data-all-pass="false"><td><code>v2-core</code></td><td><code>v2.schema_evolution</code></td><td>v2 schema evolution commit</td>
+<td><span class="badge badge-FAIL">FAIL</span><span class="lat">147.92 / 147.92 ms</span><details id="ev-v2-schema_evolution-iceberg-rust"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2_tck (add-schema)</pre><pre>Response: Unexpected: Received response with unexpected status code</pre><pre>Stderr: Unexpected: Received response with unexpected status code</pre></div></div></details></td><td><span class="badge badge-FAIL">FAIL</span><span class="lat">129.67 / 129.67 ms</span><details id="ev-v2-schema_evolution-datafusion"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2_tck (add-schema)</pre><pre>Response: Unexpected: Received response with unexpected status code</pre><pre>Stderr: Unexpected: Received response with unexpected status code</pre></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">0.01 / 0.01 ms</span><details id="ev-v2-schema_evolution-duckdb"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: duckdb v2.schema_evolution</pre><pre>Response: duckdb 2.0.1 duckdb-iceberg does not support ALTER TABLE schema evolution over REST (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><pre>Stderr: duckdb 2.0.1 duckdb-iceberg does not support ALTER TABLE schema evolution over REST (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><span class="lat">Notes: Unsupported in duckdb 2.0.1</span></div></div></details></td><td><span class="badge badge-FAIL">FAIL</span><span class="lat">398.77 / 398.77 ms</span><details id="ev-v2-schema_evolution-pyiceberg"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: pyiceberg v2.schema_evolution</pre><pre>Response: ForbiddenException: Not authorized to make this request. (request_id: d43e98f0-8892-491a-ac7c-032cf4b412a4)</pre><pre>Stderr: ForbiddenException: Not authorized to make this request. (request_id: d43e98f0-8892-491a-ac7c-032cf4b412a4)</pre></div></div></details></td></tr>
+<tr data-suite="v2-core" data-has-fail="false" data-has-unsup="false" data-all-pass="true"><td><code>v2-core</code></td><td><code>v2.snapshot_history</code></td><td>v2 snapshot &amp; manifest history</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">297.37 / 297.37 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">248.40 / 248.40 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">278.04 / 278.04 ms</span><details id="ev-v2-snapshot_history-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: SELECT * FROM iceberg_snapshots(iccat.icegauge_tck.orders_v2)</pre><pre>Response: DuckDB 2.0.1 iceberg_snapshots() read 2 snapshots</pre><span class="lat">Notes: DuckDB 2.0.1 iceberg_snapshots() read 2 snapshots</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">336.88 / 336.88 ms</span><details id="ev-v2-snapshot_history-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2</pre><pre>Response: verified 1 snapshot(s) via pyiceberg</pre><span class="lat">Notes: verified 1 snapshot(s) via pyiceberg</span></div></div></details></td></tr>
+<tr data-suite="v3-uc" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>v3-uc</code></td><td><code>v3.metadata_parse</code></td><td>Format v3 metadata load</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">173.95 / 173.95 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">0.67 / 0.67 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">207.58 / 207.58 ms</span><details id="ev-v3-metadata_parse-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: DESCRIBE iccat.icegauge_tck.events_v3_managed</pre><pre>Response: DuckDB 2.0.1 parsed format-v3 table schema (3 columns)</pre><span class="lat">Notes: DuckDB 2.0.1 parsed format-v3 table schema (3 columns)</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">188.16 / 188.16 ms</span><details id="ev-v3-metadata_parse-pyiceberg"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: pyiceberg v3.metadata_parse</pre><pre>Response: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><pre>Stderr: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><span class="lat">Notes: PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support</span></div></div></details></td></tr>
+<tr data-suite="v3-uc" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>v3-uc</code></td><td><code>v3.deletion_vectors</code></td><td>v3 deletion vectors capability</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">372.45 / 372.45 ms</span><details id="ev-v3-deletion_vectors-iceberg-rust"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/events_v3_managed</pre><pre>Response: parsed v3 snapshot deletion-vector summary metrics (added-dvs/removed-dvs)</pre><span class="lat">Notes: parsed v3 snapshot deletion-vector summary metrics (added-dvs/removed-dvs)</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">176.08 / 176.08 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">325.63 / 325.63 ms</span><details id="ev-v3-deletion_vectors-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: SELECT * FROM iceberg_snapshots(iccat.icegauge_tck.events_v3_managed)</pre><pre>Response: DuckDB 2.0.1 loaded v3 DV-enabled table snapshots (3 snapshots)</pre><span class="lat">Notes: DuckDB 2.0.1 loaded v3 DV-enabled table snapshots (3 snapshots)</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">191.03 / 191.03 ms</span><details id="ev-v3-deletion_vectors-pyiceberg"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: pyiceberg v3.deletion_vectors</pre><pre>Response: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><pre>Stderr: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><span class="lat">Notes: PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support</span></div></div></details></td></tr>
+<tr data-suite="v3-uc" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>v3-uc</code></td><td><code>v3.row_lineage</code></td><td>v3 row lineage tracking</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">172.60 / 172.60 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">178.83 / 178.83 ms</span></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">0.01 / 0.01 ms</span><details id="ev-v3-row_lineage-duckdb"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: duckdb v3.row_lineage</pre><pre>Response: duckdb 2.0.1 does not expose Iceberg v3 row-lineage metadata columns (https://duckdb.org/docs/stable/core_extensions/iceberg/overview)</pre><pre>Stderr: duckdb 2.0.1 does not expose Iceberg v3 row-lineage metadata columns (https://duckdb.org/docs/stable/core_extensions/iceberg/overview)</pre><span class="lat">Notes: Unsupported in duckdb 2.0.1</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">169.44 / 169.44 ms</span><details id="ev-v3-row_lineage-pyiceberg"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: pyiceberg v3.row_lineage</pre><pre>Response: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><pre>Stderr: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><span class="lat">Notes: PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support</span></div></div></details></td></tr>
+<tr data-suite="v3-uc" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>v3-uc</code></td><td><code>v3.variant_type</code></td><td>v3 VARIANT column support</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">175.90 / 175.90 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">0.72 / 0.72 ms</span></td><td><span class="badge badge-PASS">PASS</span><span class="lat">158.03 / 158.03 ms</span><details id="ev-v3-variant_type-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: DESCRIBE iccat.icegauge_tck.events_v3_managed</pre><pre>Response: DuckDB 2.0.1 resolved Iceberg v3 VARIANT column natively</pre><span class="lat">Notes: DuckDB 2.0.1 resolved Iceberg v3 VARIANT column natively</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">175.45 / 175.45 ms</span><details id="ev-v3-variant_type-pyiceberg"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: pyiceberg v3.variant_type</pre><pre>Response: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><pre>Stderr: pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse metadata.3.schemas.0.fields.2.type Value error, Unsupported field type: &#39;variant&#39; [type=value_error, input_value=&#39;v...</pre><span class="lat">Notes: PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support</span></div></div></details></td></tr>
+<tr data-suite="v3-uc" data-has-fail="true" data-has-unsup="true" data-all-pass="false"><td><code>v3-uc</code></td><td><code>v3.partition_to_liquid_clustering</code></td><td>Partition-to-liquid-clustering translation</td>
+<td><span class="badge badge-FAIL">FAIL</span><span class="lat">127.47 / 127.47 ms</span><details id="ev-v3-partition_to_liquid_clustering-iceberg-rust"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables (clustered_v3)</pre><pre>Response: Unexpected: Received response with unexpected status code</pre><pre>Stderr: Unexpected: Received response with unexpected status code</pre></div></div></details></td><td><span class="badge badge-FAIL">FAIL</span><span class="lat">127.02 / 127.02 ms</span><details id="ev-v3-partition_to_liquid_clustering-datafusion"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables (clustered_v3)</pre><pre>Response: Unexpected: Received response with unexpected status code</pre><pre>Stderr: Unexpected: Received response with unexpected status code</pre></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">0.01 / 0.01 ms</span><details id="ev-v3-partition_to_liquid_clustering-duckdb"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: duckdb v3.partition_to_liquid_clustering</pre><pre>Response: duckdb 2.0.1 does not support Iceberg REST partitioned CREATE TABLE or liquid clustering (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><pre>Stderr: duckdb 2.0.1 does not support Iceberg REST partitioned CREATE TABLE or liquid clustering (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><span class="lat">Notes: Unsupported in duckdb 2.0.1</span></div></div></details></td><td><span class="badge badge-FAIL">FAIL</span><span class="lat">432.07 / 432.07 ms</span><details id="ev-v3-partition_to_liquid_clustering-pyiceberg"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: pyiceberg v3.partition_to_liquid_clustering</pre><pre>Response: ForbiddenException: Not authorized to make this request. (request_id: c0c86a86-447f-494d-8c28-0ac33f87c39a)</pre><pre>Stderr: ForbiddenException: Not authorized to make this request. (request_id: c0c86a86-447f-494d-8c28-0ac33f87c39a)</pre></div></div></details></td></tr>
+<tr data-suite="views-credentials" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>views-credentials</code></td><td><code>views.list_and_load</code></td><td>External UC views list &amp; load</td>
+<td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">253.79 / 253.79 ms</span><details id="ev-views-list_and_load-iceberg-rust"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/views/active_orders_view</pre><pre>Response: iceberg-catalog-rest 0.11.0 lacks ViewCatalog support (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)</pre><pre>Stderr: iceberg-catalog-rest 0.11.0 lacks ViewCatalog support (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)</pre><span class="lat">Notes: Catalog advertises External UC Views, but driver lacks ViewCatalog API (apache/iceberg-rust#490)</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">263.73 / 263.73 ms</span><details id="ev-views-list_and_load-datafusion"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/views/active_orders_view</pre><pre>Response: iceberg-datafusion 0.11.0 does not register Iceberg REST views (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)</pre><pre>Stderr: iceberg-datafusion 0.11.0 does not register Iceberg REST views (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)</pre><span class="lat">Notes: Catalog advertises External UC Views, but driver lacks ViewCatalog API (apache/iceberg-rust#490)</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">203.04 / 203.04 ms</span><details id="ev-views-list_and_load-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/views</pre><pre>Response: duckdb 2.0.1 duckdb-iceberg does not register Iceberg REST views (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><pre>Stderr: duckdb 2.0.1 duckdb-iceberg does not register Iceberg REST views (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)</pre><span class="lat">Notes: Catalog returned HTTP 200, but duckdb 2.0.1 lacks Iceberg REST View support</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">130.33 / 130.33 ms</span><details id="ev-views-list_and_load-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/views/active_orders_view</pre><pre>Response: pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)</pre><pre>Stderr: pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)</pre><span class="lat">Notes: pyiceberg 0.12.0 REST catalog view probe (views.list_and_load)</span></div></div></details></td></tr>
+<tr data-suite="views-credentials" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>views-credentials</code></td><td><code>views.dialect_resolution</code></td><td>UC view SQL dialect resolution</td>
+<td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">0.00 / 0.00 ms</span><details id="ev-views-dialect_resolution-iceberg-rust"><summary>Evidence</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: N/A (library capability check)</pre><pre>Response: No SQL parser/planner in iceberg crate</pre><pre>Stderr: iceberg-rust 0.11.0 is a catalog/table library without a SQL dialect planner (https://github.com/apache/iceberg-rust)</pre><span class="lat">Notes: SQL dialect resolution requires a query engine (out of scope for iceberg-rust core)</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">131.86 / 131.86 ms</span><details id="ev-views-dialect_resolution-datafusion"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/views/active_orders_view</pre><pre>Response: iceberg-datafusion 54.2.0 (iceberg-datafusion 0.11.0) parsed `spark` SQL AST, but catalog-qualified view planning failed (upstream: https://github.com/apache/iceberg-rust/issues/490): Error during planning: table &#39;icegauge_s3.icegauge_tck.orders_v2&#39; not found</pre><pre>Stderr: iceberg-datafusion 54.2.0 (iceberg-datafusion 0.11.0) parsed `spark` SQL AST, but catalog-qualified view planning failed (upstream: https://github.com/apache/iceberg-rust/issues/490): Error during planning: table &#39;icegauge_s3.icegauge_tck.orders_v2&#39; not found</pre><span class="lat">Notes: Spark/UC view SQL requires catalog-qualified view resolution not yet in iceberg-datafusion (apache/iceberg-rust#490)</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">251.67 / 251.67 ms</span><details id="ev-views-dialect_resolution-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/views/active_orders_view</pre><pre>Response: DuckDB 2.0.1 SQL resolution failed (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs): Catalog Error: Table with name &quot;icegauge_s3.icegauge_tck.orders_v2&quot; does not exist because schema &quot;icegauge_s3.icegauge_tck&quot; does not exist. L...</pre><pre>Stderr: DuckDB 2.0.1 SQL resolution failed (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs): Catalog Error: Table with name &quot;icegauge_s3.icegauge_tck.orders_v2&quot; does not exist because schema &quot;icegauge_s3.icegauge_tck&quot; does not exist. L...</pre></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">134.73 / 134.73 ms</span><details id="ev-views-dialect_resolution-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/views/active_orders_view</pre><pre>Response: pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)</pre><pre>Stderr: pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)</pre><span class="lat">Notes: pyiceberg 0.12.0 REST catalog view probe (views.dialect_resolution)</span></div></div></details></td></tr>
+<tr data-suite="views-credentials" data-has-fail="false" data-has-unsup="true" data-all-pass="false"><td><code>views-credentials</code></td><td><code>cred.vended_credentials</code></td><td>Vended credentials delegation</td>
+<td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">703.40 / 703.40 ms</span><details id="ev-cred-vended_credentials-iceberg-rust"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]</pre><pre>Response: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here, whereas UC temporary-table-credentials API handles non-S3 l...</pre><pre>Stderr: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here, whereas UC temporary-table-credentials API handles non-S3 l...</pre><span class="lat">Notes: Catalog returned zero vended credentials for `s3://` storage</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">803.63 / 803.63 ms</span><details id="ev-cred-vended_credentials-datafusion"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]</pre><pre>Response: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here, whereas UC temporary-table-credentials API handles non-S3 l...</pre><pre>Stderr: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here, whereas UC temporary-table-credentials API handles non-S3 l...</pre><span class="lat">Notes: Catalog returned zero vended credentials for `s3://` storage</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">387.21 / 387.21 ms</span><details id="ev-cred-vended_credentials-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]</pre><pre>Response: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here)</pre><pre>Stderr: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here)</pre><span class="lat">Notes: Catalog returned zero vended credentials for `s3://` storage</span></div></div></details></td><td><span class="badge badge-UNSUPPORTED">UNSUPPORTED</span><span class="lat">447.54 / 447.54 ms</span><details id="ev-cred-vended_credentials-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]</pre><pre>Response: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here)</pre><pre>Stderr: Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Databricks UC Iceberg REST does not vend `s3` credentials here)</pre><span class="lat">Notes: Catalog returned zero vended credentials for `s3://` storage</span></div></div></details></td></tr>
+<tr data-suite="concurrency-abac" data-has-fail="false" data-has-unsup="false" data-all-pass="true"><td><code>concurrency-abac</code></td><td><code>conc.optimistic_conflict</code></td><td>Optimistic commit conflict (409)</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">495.69 / 495.69 ms</span><details id="ev-conc-optimistic_conflict-iceberg-rust"><summary>HTTP 409</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2</pre><pre>Response: catalog enforced optimistic concurrency and surfaced 409 CommitFailedException</pre><pre>ErrorModel:
+{
+  &quot;error&quot;: {
+    &quot;code&quot;: 409,
+    &quot;message&quot;: &quot;Requirement failed: branch main has changed: expected id 999999 != 3148191468037572432 (request_id: 03c9d63e-3afa-44e4-8703-a252402e624f)&quot;,
+    &quot;type&quot;: &quot;CommitFailedException&quot;
+  }
+}</pre><span class="lat">Notes: catalog enforced optimistic concurrency and surfaced 409 CommitFailedException</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">336.03 / 336.03 ms</span><details id="ev-conc-optimistic_conflict-datafusion"><summary>HTTP 409</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2</pre><pre>Response: catalog enforced optimistic concurrency and surfaced 409 CommitFailedException</pre><pre>ErrorModel:
+{
+  &quot;error&quot;: {
+    &quot;code&quot;: 409,
+    &quot;message&quot;: &quot;Requirement failed: branch main has changed: expected id 999999 != 3148191468037572432 (request_id: 0d463d3e-325b-4564-a002-652a3a26937d)&quot;,
+    &quot;type&quot;: &quot;CommitFailedException&quot;
+  }
+}</pre><span class="lat">Notes: catalog enforced optimistic concurrency and surfaced 409 CommitFailedException</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">491.66 / 491.66 ms</span><details id="ev-conc-optimistic_conflict-duckdb"><summary>HTTP 409</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2</pre><pre>Response: catalog enforced optimistic concurrency (409 CommitFailedException)</pre><pre>ErrorModel:
+{
+  &quot;error&quot;: {
+    &quot;code&quot;: 409,
+    &quot;message&quot;: &quot;Requirement failed: branch main has changed: expected id 999999 != 3148191468037572432 (request_id: f6778cb0-e1a4-4835-badb-48899866ae5a)&quot;,
+    &quot;type&quot;: &quot;CommitFailedException&quot;
+  }
+}</pre><span class="lat">Notes: catalog enforced optimistic concurrency (409 CommitFailedException)</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">227.66 / 227.66 ms</span><details id="ev-conc-optimistic_conflict-pyiceberg"><summary>HTTP 409</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: POST /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2</pre><pre>Response: catalog enforced optimistic concurrency (409 CommitFailedException)</pre><pre>ErrorModel:
+{
+  &quot;error&quot;: {
+    &quot;code&quot;: 409,
+    &quot;message&quot;: &quot;Requirement failed: branch main has changed: expected id 999999 != 3148191468037572432 (request_id: 41ccd24c-16c9-46ac-8a79-d853463670c7)&quot;,
+    &quot;type&quot;: &quot;CommitFailedException&quot;
+  }
+}</pre><span class="lat">Notes: catalog enforced optimistic concurrency (409 CommitFailedException)</span></div></div></details></td></tr>
+<tr data-suite="concurrency-abac" data-has-fail="false" data-has-unsup="false" data-all-pass="true"><td><code>concurrency-abac</code></td><td><code>abac.row_filter_column_mask</code></td><td>ABAC row-filter / column-mask probe</td>
+<td><span class="badge badge-PASS">PASS</span><span class="lat">493.63 / 493.63 ms</span><details id="ev-abac-row_filter_column_mask-iceberg-rust"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/abac_customers</pre><pre>Response: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</pre><span class="lat">Notes: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">340.30 / 340.30 ms</span><details id="ev-abac-row_filter_column_mask-datafusion"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/abac_customers</pre><pre>Response: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</pre><span class="lat">Notes: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">180.49 / 180.49 ms</span><details id="ev-abac-row_filter_column_mask-duckdb"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/abac_customers</pre><pre>Response: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</pre><span class="lat">Notes: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</span></div></div></details></td><td><span class="badge badge-PASS">PASS</span><span class="lat">174.58 / 174.58 ms</span><details id="ev-abac-row_filter_column_mask-pyiceberg"><summary>HTTP 200</summary><div class="ev-box"><div class="ev-head"><button type="button" class="copy-btn" onclick="copyEvidence(this)">Copy</button></div><div class="ev-body"><pre>Request: GET /v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/abac_customers</pre><pre>Response: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</pre><span class="lat">Notes: ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</span></div></div></details></td></tr>
+</tbody></table>
+<div id="empty-state" class="empty-state">No conformance checks match the active filters.</div></div>
+<script>
+let activeSuite = 'all';
+let activeStatus = 'all';
+let searchQuery = '';
+let evidenceExpanded = false;
+
+function applyFilters() {
+  const rows = document.querySelectorAll('#matrix tbody tr');
+  let visible = 0;
+  const q = searchQuery.trim().toLowerCase();
+  rows.forEach(tr => {
+    const suiteOk = activeSuite === 'all' || tr.dataset.suite === activeSuite;
+    const statusOk =
+      activeStatus === 'all' ||
+      (activeStatus === 'fail' && tr.dataset.hasFail === 'true') ||
+      (activeStatus === 'unsupported' && tr.dataset.hasUnsup === 'true') ||
+      (activeStatus === 'pass' && tr.dataset.allPass === 'true');
+    const searchOk = !q || tr.textContent.toLowerCase().includes(q);
+    const show = suiteOk && statusOk && searchOk;
+    tr.classList.toggle('hidden', !show);
+    if (show) visible += 1;
+  });
+  const countEl = document.getElementById('row-count');
+  if (countEl) {
+    countEl.textContent = 'Showing ' + visible + ' of ' + rows.length + ' checks';
+  }
+  const emptyEl = document.getElementById('empty-state');
+  if (emptyEl) {
+    emptyEl.style.display = visible === 0 ? 'block' : 'none';
+  }
+}
+
+function setSuite(slug, btn) {
+  activeSuite = slug;
+  document.querySelectorAll('[data-suite-btn]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function setStatus(kind, btn) {
+  activeStatus = kind;
+  document.querySelectorAll('[data-status-btn]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function setSearch(val) {
+  searchQuery = val || '';
+  applyFilters();
+}
+
+function toggleAllEvidence() {
+  evidenceExpanded = !evidenceExpanded;
+  document.querySelectorAll('#matrix tbody tr:not(.hidden) details').forEach(d => {
+    d.open = evidenceExpanded;
+  });
+  const btn = document.getElementById('toggle-evidence');
+  if (btn) {
+    btn.textContent = evidenceExpanded ? 'Collapse All Evidence' : 'Expand All Evidence';
+  }
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.dataset.theme ||
+    (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = current === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  updateThemeButton(next);
+}
+
+function updateThemeButton(theme) {
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+  }
+}
+
+function copyEvidence(btn) {
+  const box = btn.closest('.ev-box');
+  const body = box ? box.querySelector('.ev-body') : null;
+  const text = body ? body.innerText.trim() : '';
+  if (!text) return;
+  const done = () => {
+    const prev = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = prev; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+}
+
+function openHashEvidence() {
+  const hash = window.location.hash ? window.location.hash.slice(1) : '';
+  if (!hash) return;
+  const el = document.getElementById(hash);
+  if (el && el.tagName === 'DETAILS') {
+    document.querySelectorAll('details.highlight').forEach(d => d.classList.remove('highlight'));
+    el.open = true;
+    el.classList.add('highlight');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  updateThemeButton(document.documentElement.dataset.theme || (prefersDark ? 'dark' : 'light'));
+  applyFilters();
+  openHashEvidence();
+});
+window.addEventListener('hashchange', openHashEvidence);
+</script>
+</div></body></html>

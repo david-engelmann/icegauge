@@ -1,0 +1,30 @@
+{
+  "id": "recorded_021",
+  "method": "GET",
+  "path": "/v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables/orders_v2",
+  "match_headers": {
+    "x-iceberg-access-delegation": "vended-credentials"
+  },
+  "status": 304,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "host": "127.0.0.1:53940",
+    "if-none-match": "W/\"cf6e2dcf\"",
+    "user-agent": "duckdb/v2.0.1(osx_arm64) python/3.12 8d78114e90",
+    "x-iceberg-access-delegation": "vended-credentials"
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "date": "Sun, 13 Dec 2026 20:23:51 GMT",
+    "etag": "W/\"cf6e2dcf\"",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"c54b4330-8a90-439d-a205-83f5347ad143\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=174",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "c54b4330-8a90-439d-a205-83f5347ad143"
+  },
+  "response_body": null
+}

@@ -1,0 +1,38 @@
+{
+  "id": "recorded_003",
+  "method": "POST",
+  "path": "/v1/oauth/tokens",
+  "status": 404,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "content-length": "43",
+    "content-type": "application/x-www-form-urlencoded",
+    "host": "127.0.0.1:53940"
+  },
+  "request_body": "grant_type=client_credentials&scope=catalog",
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "252",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Sun, 13 Dec 2026 20:23:34 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"ff277645-52f8-4f81-a4df-013a27f98388\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=19",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "ff277645-52f8-4f81-a4df-013a27f98388"
+  },
+  "response_body": {
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.RequestInfo",
+        "request_id": "ff277645-52f8-4f81-a4df-013a27f98388",
+        "serving_data": ""
+      }
+    ],
+    "error_code": "ENDPOINT_NOT_FOUND",
+    "message": "No API found for 'POST /unity-catalog/iceberg-rest/v1/oauth/tokens'"
+  }
+}

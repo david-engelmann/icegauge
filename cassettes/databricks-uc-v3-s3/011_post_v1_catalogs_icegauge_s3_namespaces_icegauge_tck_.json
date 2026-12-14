@@ -1,0 +1,81 @@
+{
+  "id": "recorded_011",
+  "method": "POST",
+  "path": "/v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables",
+  "request_body_contains": [
+    "clustered_v3"
+  ],
+  "status": 403,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "content-length": "421",
+    "content-type": "application/json",
+    "host": "127.0.0.1:53940",
+    "user-agent": "iceberg-rs/0.11.0",
+    "x-client-version": "0.14.1"
+  },
+  "request_body": {
+    "name": "clustered_v3",
+    "partition-spec": {
+      "fields": [
+        {
+          "name": "region",
+          "source-id": 2,
+          "transform": "identity"
+        },
+        {
+          "name": "event_date",
+          "source-id": 3,
+          "transform": "identity"
+        }
+      ],
+      "spec-id": 0
+    },
+    "schema": {
+      "fields": [
+        {
+          "id": 1,
+          "name": "id",
+          "required": true,
+          "type": "long"
+        },
+        {
+          "id": 2,
+          "name": "region",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "id": 3,
+          "name": "event_date",
+          "required": false,
+          "type": "date"
+        }
+      ],
+      "schema-id": 0,
+      "type": "struct"
+    },
+    "stage-create": false
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "150",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 20:23:39 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"b8afa776-bc8a-4689-a98d-657115f8b8f0\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=36",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "b8afa776-bc8a-4689-a98d-657115f8b8f0"
+  },
+  "response_body": {
+    "error": {
+      "code": 403,
+      "message": "Not authorized to make this request. (request_id: b8afa776-bc8a-4689-a98d-657115f8b8f0)",
+      "type": "ForbiddenException"
+    }
+  }
+}

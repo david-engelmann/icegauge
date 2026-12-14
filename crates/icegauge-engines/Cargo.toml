@@ -1,0 +1,32 @@
+[package]
+name = "icegauge-engines"
+description = "Multi-engine Iceberg REST conformance drivers for iceberg-rust, DataFusion, DuckDB, and PyIceberg"
+documentation = "https://docs.rs/icegauge-engines"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+icegauge-spec = { path = "../icegauge-spec", version = "0.1.0" }
+async-trait.workspace = true
+chrono.workspace = true
+datafusion.workspace = true
+iceberg.workspace = true
+iceberg-catalog-rest.workspace = true
+iceberg-datafusion.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+icegauge-vcr = { path = "../icegauge-vcr", version = "0.1.0" }
+tempfile.workspace = true

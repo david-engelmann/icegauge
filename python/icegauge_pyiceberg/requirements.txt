@@ -1,0 +1,6 @@
+# Pinned Python engine dependencies for `icegauge` subprocess drivers (`pyiceberg`, `duckdb`).
+# Native Rust drivers (`iceberg-rust`, `datafusion`) work with zero Python packages.
+# Full transitive pin set is in `requirements.lock`.
+pyiceberg[pyarrow]==0.12.0
+pyarrow==26.0.1
+duckdb==2.0.1

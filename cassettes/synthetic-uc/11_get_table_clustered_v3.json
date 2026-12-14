@@ -1,0 +1,80 @@
+{
+  "id": "11_get_table_clustered_v3",
+  "method": "GET",
+  "path": "/v1/main/namespaces/icegauge_tck/tables/clustered_v3",
+  "status": 200,
+  "request_headers": {
+    "authorization": "[REDACTED]"
+  },
+  "response_headers": {
+    "content-type": "application/json"
+  },
+  "response_body": {
+    "metadata-location": "s3://uc-synthetic-bucket/main/icegauge_tck/clustered_v3/metadata/00001-v3.metadata.json",
+    "metadata": {
+      "format-version": 3,
+      "table-uuid": "11111111-2222-3333-4444-555555555503",
+      "location": "s3://uc-synthetic-bucket/main/icegauge_tck/clustered_v3",
+      "last-sequence-number": 0,
+      "last-updated-ms": 1733840400000,
+      "last-column-id": 3,
+      "next-row-id": 0,
+      "current-schema-id": 0,
+      "schemas": [
+        {
+          "type": "struct",
+          "schema-id": 0,
+          "identifier-field-ids": [
+            1
+          ],
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "region",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "event_date",
+              "required": false,
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "default-spec-id": 0,
+      "partition-specs": [
+        {
+          "spec-id": 0,
+          "fields": []
+        }
+      ],
+      "last-partition-id": 999,
+      "default-sort-order-id": 0,
+      "sort-orders": [
+        {
+          "order-id": 0,
+          "fields": []
+        }
+      ],
+      "properties": {
+        "table-type": "UC_MANAGED_ICEBERG",
+        "clusteringColumns": "[[\"region\"],[\"event_date\"]]",
+        "delta.feature.clustering": "supported",
+        "uc.translated_from_partition_spec": "region,event_date"
+      },
+      "current-snapshot-id": -1,
+      "refs": {},
+      "snapshots": [],
+      "snapshot-log": [],
+      "metadata-log": []
+    }
+  }
+}

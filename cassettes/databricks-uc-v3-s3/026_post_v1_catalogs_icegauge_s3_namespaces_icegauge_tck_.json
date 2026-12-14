@@ -1,0 +1,70 @@
+{
+  "id": "recorded_026",
+  "method": "POST",
+  "path": "/v1/catalogs/icegauge_s3/namespaces/icegauge_tck/tables",
+  "match_headers": {
+    "x-iceberg-access-delegation": "vended-credentials"
+  },
+  "request_body_contains": [
+    "orders_v2_tck"
+  ],
+  "status": 403,
+  "request_headers": {
+    "accept": "*/*",
+    "accept-encoding": "gzip, deflate",
+    "authorization": "[REDACTED]",
+    "connection": "keep-alive",
+    "content-length": "280",
+    "content-type": "application/json",
+    "host": "127.0.0.1:53940",
+    "user-agent": "PyIceberg/0.12.0",
+    "x-client-version": "PyIceberg 0.12.0",
+    "x-iceberg-access-delegation": "vended-credentials"
+  },
+  "request_body": {
+    "name": "orders_v2_tck",
+    "partition-spec": {
+      "fields": [],
+      "spec-id": 0
+    },
+    "properties": {},
+    "schema": {
+      "fields": [
+        {
+          "id": 1,
+          "name": "order_id",
+          "required": true,
+          "type": "long"
+        }
+      ],
+      "identifier-field-ids": [],
+      "schema-id": 0,
+      "type": "struct"
+    },
+    "stage-create": false,
+    "write-order": {
+      "fields": [],
+      "order-id": 0
+    }
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "150",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 20:23:59 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"63b69481-0b91-4d2a-a68c-a00114ebf478\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=40",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "63b69481-0b91-4d2a-a68c-a00114ebf478"
+  },
+  "response_body": {
+    "error": {
+      "code": 403,
+      "message": "Not authorized to make this request. (request_id: 63b69481-0b91-4d2a-a68c-a00114ebf478)",
+      "type": "ForbiddenException"
+    }
+  }
+}

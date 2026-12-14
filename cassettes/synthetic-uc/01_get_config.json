@@ -1,0 +1,40 @@
+{
+  "id": "01_get_config",
+  "method": "GET",
+  "path": "/v1/config",
+  "status": 200,
+  "request_headers": {
+    "accept": "application/json",
+    "authorization": "[REDACTED]"
+  },
+  "response_headers": {
+    "content-type": "application/json",
+    "x-databricks-org-id": "[REDACTED]"
+  },
+  "response_body": {
+    "defaults": {
+      "catalog.type": "unity-catalog",
+      "catalog.origin": "https://catalog.example.test",
+      "unity-catalog.iceberg-v3-default": "true"
+    },
+    "overrides": {
+      "prefix": "main"
+    },
+    "endpoints": [
+      "GET /v1/{prefix}/namespaces",
+      "POST /v1/{prefix}/namespaces",
+      "GET /v1/{prefix}/namespaces/{namespace}",
+      "GET /v1/{prefix}/namespaces/{namespace}/tables",
+      "POST /v1/{prefix}/namespaces/{namespace}/tables",
+      "GET /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+      "POST /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+      "DELETE /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+      "POST /v1/{prefix}/tables/rename",
+      "POST /v1/{prefix}/namespaces/{namespace}/register",
+      "POST /v1/{prefix}/namespaces/{namespace}/tables/{table}/metrics",
+      "POST /v1/{prefix}/transactions/commit",
+      "GET /v1/{prefix}/namespaces/{namespace}/views",
+      "GET /v1/{prefix}/namespaces/{namespace}/views/{view}"
+    ]
+  }
+}

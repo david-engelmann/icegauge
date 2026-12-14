@@ -1,0 +1,212 @@
+{
+  "id": "recorded_011",
+  "method": "POST",
+  "path": "/v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2_tck",
+  "request_body_contains": [
+    "add-schema"
+  ],
+  "status": 200,
+  "request_headers": {
+    "accept": "*/*",
+    "authorization": "[REDACTED]",
+    "content-length": "581",
+    "content-type": "application/json",
+    "host": "127.0.0.1:64096",
+    "user-agent": "iceberg-rs/0.11.0",
+    "x-client-version": "0.14.1"
+  },
+  "request_body": {
+    "identifier": {
+      "name": "orders_v2_tck",
+      "namespace": [
+        "icegauge_tck"
+      ]
+    },
+    "requirements": [
+      {
+        "current-schema-id": 0,
+        "type": "assert-current-schema-id"
+      }
+    ],
+    "updates": [
+      {
+        "action": "add-schema",
+        "schema": {
+          "fields": [
+            {
+              "id": 1,
+              "name": "order_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "total_cents",
+              "required": false,
+              "type": "long"
+            },
+            {
+              "id": 4,
+              "name": "updated_at",
+              "required": false,
+              "type": "timestamptz"
+            },
+            {
+              "id": 5,
+              "name": "currency",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "schema-id": 0,
+          "type": "struct"
+        }
+      },
+      {
+        "action": "set-current-schema",
+        "schema-id": -1
+      }
+    ]
+  },
+  "response_headers": {
+    "alt-svc": "clear",
+    "content-length": "2871",
+    "content-type": "application/json",
+    "date": "Sun, 13 Dec 2026 19:59:14 GMT",
+    "server": "databricks",
+    "server-timing": "request_id;dur=0;desc=\"524b371f-41cd-4304-9e3e-e2fe2e842a84\", client_protocol;dur=0;desc=\"HTTP/1.1\", request_ttfb_msec;dur=6529",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-databricks-org-id": "[REDACTED]",
+    "x-request-id": "524b371f-41cd-4304-9e3e-e2fe2e842a84"
+  },
+  "response_body": {
+    "metadata": {
+      "current-schema-id": 1,
+      "current-snapshot-id": -1,
+      "default-sort-order-id": 0,
+      "default-spec-id": 0,
+      "format-version": 2,
+      "last-column-id": 5,
+      "last-partition-id": 999,
+      "last-sequence-number": 0,
+      "last-updated-ms": 1797191947873,
+      "location": "r2://databricks-explorer@ef2cbe01cc130b45a59d76162d75145e.r2.cloudflarestorage.com/icegauge/__unitystorage/catalogs/d49e03f4-7e61-48c4-a7ef-5865af57c92b/tables/290bb554-3516-4f6e-9fa4-a334cd9b02a0/_iceberg",
+      "metadata-log": [
+        {
+          "metadata-file": "r2://databricks-explorer@ef2cbe01cc130b45a59d76162d75145e.r2.cloudflarestorage.com/icegauge/__unitystorage/catalogs/d49e03f4-7e61-48c4-a7ef-5865af57c92b/tables/290bb554-3516-4f6e-9fa4-a334cd9b02a0/_iceberg/metadata/00001-3ee56998-0973-42a0-b1ae-0d4ca04ab006.gz.metadata.json",
+          "timestamp-ms": 1797191943514
+        }
+      ],
+      "partition-specs": [
+        {
+          "fields": [],
+          "spec-id": 0
+        }
+      ],
+      "partition-statistics": [],
+      "properties": {
+        "gc.enabled": "false",
+        "history.expire.max-snapshot-age-ms": "0",
+        "history.expire.min-snapshots-to-keep": "100",
+        "write.data.path": "r2://databricks-explorer@ef2cbe01cc130b45a59d76162d75145e.r2.cloudflarestorage.com/icegauge/__unitystorage/catalogs/d49e03f4-7e61-48c4-a7ef-5865af57c92b/tables/290bb554-3516-4f6e-9fa4-a334cd9b02a0",
+        "write.metadata.compression-codec": "gzip",
+        "write.metadata.metrics.max-inferred-column-defaults": "32",
+        "write.metadata.path": "r2://databricks-explorer@ef2cbe01cc130b45a59d76162d75145e.r2.cloudflarestorage.com/icegauge/__unitystorage/catalogs/d49e03f4-7e61-48c4-a7ef-5865af57c92b/tables/290bb554-3516-4f6e-9fa4-a334cd9b02a0/_iceberg/metadata",
+        "write.metadata.previous-versions-max": "100",
+        "write.object-storage.enabled": "true",
+        "write.object-storage.partitioned-paths": "false",
+        "write.parquet.compression-codec": "zstd",
+        "write.summary.partition-limit": "100",
+        "write.wap.enabled": "false"
+      },
+      "refs": {},
+      "schemas": [
+        {
+          "fields": [
+            {
+              "id": 1,
+              "name": "order_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "total_cents",
+              "required": false,
+              "type": "long"
+            },
+            {
+              "id": 4,
+              "name": "updated_at",
+              "required": false,
+              "type": "timestamptz"
+            }
+          ],
+          "schema-id": 0,
+          "type": "struct"
+        },
+        {
+          "fields": [
+            {
+              "id": 1,
+              "name": "order_id",
+              "required": true,
+              "type": "long"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "total_cents",
+              "required": false,
+              "type": "long"
+            },
+            {
+              "id": 4,
+              "name": "updated_at",
+              "required": false,
+              "type": "timestamptz"
+            },
+            {
+              "id": 5,
+              "name": "currency",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "schema-id": 1,
+          "type": "struct"
+        }
+      ],
+      "snapshot-log": [],
+      "snapshots": [],
+      "sort-orders": [
+        {
+          "fields": [],
+          "order-id": 0
+        }
+      ],
+      "statistics": [],
+      "table-uuid": "290bb554-3516-4f6e-9fa4-a334cd9b02a0"
+    },
+    "metadata-location": "r2://databricks-explorer@ef2cbe01cc130b45a59d76162d75145e.r2.cloudflarestorage.com/icegauge/__unitystorage/catalogs/d49e03f4-7e61-48c4-a7ef-5865af57c92b/tables/290bb554-3516-4f6e-9fa4-a334cd9b02a0/_iceberg/metadata/00002-5cff2d9e-dd69-4efb-9bb7-fe5ee76e223d.gz.metadata.json"
+  }
+}
