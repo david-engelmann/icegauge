@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-14
+
+### Fixed
+- Embedded the six `icegauge init` profile templates directly in `icegauge-cli` (instead of relative `include_str!("../../../profiles/*.toml")`) so `cargo package` / `crates.io` tarball builds succeed standalone; verified all embedded templates match `profiles/*.toml` verbatim in offline CLI tests.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

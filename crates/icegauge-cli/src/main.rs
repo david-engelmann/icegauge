@@ -809,18 +809,103 @@ fn format_diff(diff: &ReportDiff, format: &str) -> Result<String, CliError> {
     }
 }
 
+const PROFILE_UNITY_CATALOG: &str = r#"# Databricks Unity Catalog Iceberg REST profile
+#
+# Supported Databricks authentication paths (export before running `icegauge`):
+#   1. Personal Access Token (PAT) or OAuth access key (`icegauge` sends HTTP `Bearer` auth):
+#        export DATABRICKS_TOKEN="dapi..."
+#        # or inline via Databricks CLI OAuth profile:
+#        #   DATABRICKS_TOKEN="$(databricks auth token -p explorer -o json | jq -r .access_token)"
+#   2. Workspace OAuth M2M Service Principal (token endpoint at /oidc/v1/token):
+#        export DATABRICKS_CLIENT_ID="<sp-application-id>"
+#        export DATABRICKS_CLIENT_SECRET="<sp-oauth-secret>"
+#        export DATABRICKS_OAUTH_TOKEN_URI="https://${DATABRICKS_HOST}/oidc/v1/token"
+#   Note: Unity Catalog does NOT expose the deprecated Iceberg REST /v1/oauth/tokens endpoint.
+
+name = "unity-catalog"
+catalog_uri = "https://${DATABRICKS_HOST}/api/2.1/unity-catalog/iceberg-rest"
+warehouse = "icegauge_r2"
+namespace = "icegauge_tck"
+auth_mode = "oauth2"
+vended_credentials = true
+enable_v3_checks = true
+enable_view_checks = true
+enable_abac_checks = true
+"#;
+
+const PROFILE_LAKEKEEPER: &str = r#"name = "lakekeeper"
+catalog_uri = "http://127.0.0.1:8181/catalog"
+warehouse = "icegauge"
+namespace = "tck"
+auth_mode = "none"
+vended_credentials = false
+enable_v3_checks = true
+enable_view_checks = true
+enable_abac_checks = false
+"#;
+
+const PROFILE_LOCAL_POLARIS: &str = r#"name = "local-polaris"
+catalog_uri = "http://127.0.0.1:8181/api/catalog"
+warehouse = "icegauge"
+namespace = "tck"
+auth_mode = "none"
+vended_credentials = false
+enable_v3_checks = true
+enable_view_checks = true
+enable_abac_checks = false
+"#;
+
+const PROFILE_AWS_S3_TABLES: &str = r#"# AWS S3 Tables Iceberg REST endpoint profile
+# Export AWS_REGION and AWS_S3_TABLES_TOKEN (or use an AWS SigV4 proxy) before running `icegauge`:
+#   export AWS_REGION="us-east-1"
+#   export ICEGAUGE_TOKEN="<bearer-or-proxy-token>"
+
+name = "aws-s3-tables"
+catalog_uri = "https://s3tables.${AWS_REGION}.amazonaws.com/iceberg"
+warehouse = "${AWS_S3_TABLES_BUCKET_ARN}"
+namespace = "icegauge_tck"
+auth_mode = "oauth2"
+vended_credentials = true
+enable_v3_checks = false
+enable_view_checks = false
+enable_abac_checks = false
+"#;
+
+const PROFILE_NESSIE: &str = r#"# Project Nessie Iceberg REST Catalog profile (local or self-hosted)
+# Override catalog_uri or run `docker run -p 19120:19120 ghcr.io/projectnessie/nessie:latest`.
+
+name = "nessie"
+catalog_uri = "http://127.0.0.1:19120/iceberg"
+warehouse = "main"
+namespace = "icegauge_tck"
+auth_mode = "none"
+vended_credentials = false
+enable_v3_checks = false
+enable_view_checks = true
+enable_abac_checks = false
+"#;
+
+const PROFILE_GRAVITINO: &str = r#"# Apache Gravitino Iceberg REST Catalog profile (local or self-hosted)
+
+name = "gravitino"
+catalog_uri = "http://127.0.0.1:9001/iceberg"
+warehouse = "icegauge_catalog"
+namespace = "icegauge_tck"
+auth_mode = "none"
+vended_credentials = false
+enable_v3_checks = false
+enable_view_checks = true
+enable_abac_checks = false
+"#;
+
 fn profile_template(name: &str) -> Result<&'static str, CliError> {
     match name.trim().to_ascii_lowercase().as_str() {
-        "unity-catalog" | "uc" | "databricks" => {
-            Ok(include_str!("../../../profiles/unity-catalog.toml"))
-        }
-        "lakekeeper" => Ok(include_str!("../../../profiles/lakekeeper.toml")),
-        "polaris" | "local-polaris" => Ok(include_str!("../../../profiles/local-polaris.toml")),
-        "aws-s3-tables" | "s3-tables" | "s3tables" => {
-            Ok(include_str!("../../../profiles/aws-s3-tables.toml"))
-        }
-        "nessie" => Ok(include_str!("../../../profiles/nessie.toml")),
-        "gravitino" => Ok(include_str!("../../../profiles/gravitino.toml")),
+        "unity-catalog" | "uc" | "databricks" => Ok(PROFILE_UNITY_CATALOG),
+        "lakekeeper" => Ok(PROFILE_LAKEKEEPER),
+        "polaris" | "local-polaris" => Ok(PROFILE_LOCAL_POLARIS),
+        "aws-s3-tables" | "s3-tables" | "s3tables" => Ok(PROFILE_AWS_S3_TABLES),
+        "nessie" => Ok(PROFILE_NESSIE),
+        "gravitino" => Ok(PROFILE_GRAVITINO),
         other => Err(CliError::InvalidTemplate(other.to_string())),
     }
 }

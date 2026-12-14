@@ -363,23 +363,32 @@ enable_abac_checks = true
         .unwrap()
         .contains("icegauge Conformance Diff"));
 
-    // 10. `icegauge init` & `icegauge doctor`
-    let init_out = temp.path().join("nessie.toml");
-    let init_status = Command::new(bin)
-        .args([
-            "init",
-            "--template",
-            "nessie",
-            "--out",
-            init_out.to_str().unwrap(),
-        ])
-        .output()
-        .await
-        .expect("execute icegauge init");
-    assert!(init_status.status.success());
-    assert!(std::fs::read_to_string(&init_out)
-        .unwrap()
-        .contains("name = \"nessie\""));
+    // 10. `icegauge init` (verify all embedded templates match `profiles/*.toml` verbatim) & `icegauge doctor`
+    for (tpl, filename) in [
+        ("unity-catalog", "unity-catalog.toml"),
+        ("lakekeeper", "lakekeeper.toml"),
+        ("polaris", "local-polaris.toml"),
+        ("aws-s3-tables", "aws-s3-tables.toml"),
+        ("nessie", "nessie.toml"),
+        ("gravitino", "gravitino.toml"),
+    ] {
+        let init_out = temp.path().join(filename);
+        let init_status = Command::new(bin)
+            .args([
+                "init",
+                "--template",
+                tpl,
+                "--out",
+                init_out.to_str().unwrap(),
+            ])
+            .output()
+            .await
+            .expect("execute icegauge init");
+        assert!(init_status.status.success(), "init failed for {tpl}");
+        let expected = std::fs::read_to_string(root.join("profiles").join(filename)).unwrap();
+        let actual = std::fs::read_to_string(&init_out).unwrap();
+        assert_eq!(actual, expected, "template drift for {filename}");
+    }
 
     let doctor_status = Command::new(bin)
         .args([

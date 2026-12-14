@@ -21,9 +21,9 @@ name = "icegauge"
 path = "src/main.rs"
 
 [dependencies]
-icegauge-spec = { path = "../icegauge-spec", version = "0.2.0" }
-icegauge-vcr = { path = "../icegauge-vcr", version = "0.2.0" }
-icegauge-engines = { path = "../icegauge-engines", version = "0.2.0" }
+icegauge-spec = { path = "../icegauge-spec", version = "0.2.1" }
+icegauge-vcr = { path = "../icegauge-vcr", version = "0.2.1" }
+icegauge-engines = { path = "../icegauge-engines", version = "0.2.1" }
 clap.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
