@@ -31,6 +31,7 @@ icegauge-pyiceberg = "icegauge_pyiceberg.runner:main"
 
 [project.urls]
 Homepage = "https://github.com/david-engelmann/icegauge"
+Portal = "https://david-engelmann.github.io/icegauge/"
 Repository = "https://github.com/david-engelmann/icegauge"
 Issues = "https://github.com/david-engelmann/icegauge/issues"
 

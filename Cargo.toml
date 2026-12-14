@@ -12,6 +12,7 @@ version = "0.2.1"
 edition = "2021"
 rust-version = "1.95"
 license = "MIT"
+homepage = "https://david-engelmann.github.io/icegauge/"
 repository = "https://github.com/david-engelmann/icegauge"
 keywords = ["iceberg", "databricks", "conformance", "vcr", "datafusion"]
 categories = ["command-line-utilities", "database", "development-tools::testing"]

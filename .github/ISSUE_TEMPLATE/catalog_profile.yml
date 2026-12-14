@@ -1,0 +1,29 @@
+name: Catalog Profile or Probe Request
+description: Request or contribute support for an Iceberg REST catalog profile or conformance probe
+title: "[Catalog]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a new catalog profile (`profiles/*.toml`) or Iceberg REST conformance check.
+  - type: input
+    id: catalog_name
+    attributes:
+      label: Catalog implementation & version
+      placeholder: "e.g. Apache Polaris 1.0 / Snowflake Open Catalog / Cloudflare R2 Data Catalog"
+    validations:
+      required: true
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Supported REST endpoints & features
+      description: Auth flow, credential vending behavior, Iceberg v2/v3 tables, Views, and any catalog-specific quirks.
+    validations:
+      required: true
+  - type: checkboxes
+    id: cassette_contribution
+    attributes:
+      label: Fixture contribution
+      options:
+        - label: I can provide a scrubbed VCR cassette (`icegauge verify-cassettes` clean) for CI replay

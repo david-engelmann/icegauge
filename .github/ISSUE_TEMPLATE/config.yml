@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Compatibility Matrix Portal
+    url: https://david-engelmann.github.io/icegauge/
+    about: Browse published Databricks Unity Catalog R2, S3, and R2-vs-S3 conformance matrices
+  - name: Known Compatibility Differences
+    url: https://github.com/david-engelmann/icegauge/blob/main/COMPATIBILITY.md
+    about: Check documented Databricks UC and upstream engine limitations before filing a bug
+  - name: Security & Secret Scrubber Disclosure
+    url: https://github.com/david-engelmann/icegauge/blob/main/SECURITY.md
+    about: Report vulnerabilities or secret scrubber bypasses privately

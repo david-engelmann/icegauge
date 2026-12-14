@@ -1,0 +1,57 @@
+name: Bug Report
+description: Report a conformance bug, VCR scrubber/replay issue, or engine adapter failure
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue with `icegauge`.
+        **Security reminder:** Never paste unredacted workspace hostnames, PATs, OAuth secrets, AWS/R2 temporary keys, or pre-signed URLs. Run `icegauge verify-outputs` on any files before sharing.
+  - type: input
+    id: version
+    attributes:
+      label: icegauge version
+      description: Output of `icegauge --version`
+      placeholder: "e.g. 0.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: catalog
+    attributes:
+      label: Catalog target / profile
+      options:
+        - Databricks Unity Catalog
+        - Apache Polaris
+        - Lakekeeper
+        - AWS S3 Tables
+        - Project Nessie
+        - Apache Gravitino
+        - Offline VCR Replay
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: engines
+    attributes:
+      label: Engines affected
+      options:
+        - label: iceberg-rust
+        - label: Apache DataFusion
+        - label: DuckDB
+        - label: PyIceberg
+        - label: CLI / VCR / Spec (engine-independent)
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include check ID(s), HTTP status / Iceberg REST ErrorModel excerpt (scrubbed), and expected vs actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Commands run (e.g. `icegauge doctor`, `icegauge replay`, `icegauge run`) and environment details (OS, Rust/Python versions).
+    validations:
+      required: true
