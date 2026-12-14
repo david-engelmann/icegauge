@@ -115,7 +115,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           for crate in icegauge-spec icegauge-vcr icegauge-engines icegauge-cli; do
-            if curl -sf "https://crates.io/api/v1/crates/${crate}/${VERSION}" >/dev/null; then
+            if curl -sfA "icegauge-release/0.1.0" "https://crates.io/api/v1/crates/${crate}/${VERSION}" >/dev/null; then
               echo "${crate} ${VERSION} is already published on crates.io; skipping."
               continue
             fi
