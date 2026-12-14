@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>icegauge Diff — unity-catalog vs unity-catalog-s3</title>
+<style>
+:root {
+  --bg: #ffffff; --surface: #f6f8fa; --surface-alt: #eef2f6; --border: #d0d7de; --text: #1f2328; --muted: #59636e;
+  --reg-bg: #ffebe9; --reg-fg: #cf222e;
+  --fix-bg: #dafbe1; --fix-fg: #116329;
+  --chg-bg: #fff8c5; --chg-fg: #9a6700;
+  --neu-bg: #eaeef2; --neu-fg: #59636e;
+  --accent: #0969da; --accent-soft: rgba(9, 105, 218, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --reg-bg: #2d1418; --reg-fg: #f85149;
+    --fix-bg: #12261e; --fix-fg: #3fb950;
+    --chg-bg: #2c2210; --chg-fg: #d29922;
+    --neu-bg: #21262d; --neu-fg: #8b949e;
+    --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+  --reg-bg: #2d1418; --reg-fg: #f85149;
+  --fix-bg: #12261e; --fix-fg: #3fb950;
+  --chg-bg: #2c2210; --chg-fg: #d29922;
+  --neu-bg: #21262d; --neu-fg: #8b949e;
+  --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
+}
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 1.75rem 1.5rem 2.5rem; background: var(--bg); color: var(--text); line-height: 1.5; }
+.container { max-width: 1280px; margin: 0 auto; }
+.topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.topbar h1 { margin: 0; font-size: 1.55rem; }
+.sub { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+.btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.83rem; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.meta { display: flex; flex-wrap: wrap; gap: 0.6rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.95rem; font-size: 0.85rem; margin-bottom: 1.2rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.2rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 0.8rem 0.95rem; }
+.card .num { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.card .lbl { font-size: 0.78rem; color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding: 0.7rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; }
+.pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pill { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.65rem; cursor: pointer; font-size: 0.82rem; }
+.pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+th:last-child, td:last-child { border-right: none; }
+tbody tr:last-child td { border-bottom: none; }
+thead th { position: sticky; top: 0; background: var(--surface-alt); font-weight: 600; border-bottom: 2px solid var(--border); white-space: nowrap; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+td code { overflow-wrap: anywhere; word-break: break-word; }
+td:last-child { max-width: 460px; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 0.12rem 0.48rem; border-radius: 999px; font-weight: 600; font-size: 0.73rem; }
+.badge-REGRESSION { background: var(--reg-bg); color: var(--reg-fg); }
+.badge-FIXED { background: var(--fix-bg); color: var(--fix-fg); }
+.badge-CHANGED, .badge-ADDED, .badge-REMOVED { background: var(--chg-bg); color: var(--chg-fg); }
+.badge-UNCHANGED { background: var(--neu-bg); color: var(--neu-fg); }
+tr.hidden { display: none; }
+</style></head><body><div class="container">
+<div class="topbar"><div><h1>icegauge Conformance Diff</h1><div class="sub">Comparing <code>unity-catalog</code> &rarr; <code>unity-catalog-s3</code></div></div><button type="button" id="theme-toggle" class="btn" onclick="toggleTheme()">Toggle Theme</button></div>
+<div class="meta"><span><strong>Baseline:</strong> <code>icegauge_r2</code> (2026-12-13T20:00:26.015826+00:00)</span><span><strong>Candidate:</strong> <code>icegauge_s3</code> (2026-12-13T20:24:03.832398+00:00)</span></div>
+<div class="cards">
+<div class="card"><div class="num">68</div><div class="lbl">Total Pairs</div></div>
+<div class="card"><div class="num">6</div><div class="lbl">Regressions</div></div>
+<div class="card"><div class="num">0</div><div class="lbl">Fixed</div></div>
+<div class="card"><div class="num">0</div><div class="lbl">Changed</div></div>
+<div class="card"><div class="num">62</div><div class="lbl">Unchanged</div></div>
+</div>
+<div class="filters"><div class="pills"><button type="button" class="pill active" data-kind-btn="changes" onclick="setKind('changes', this)">Changes Only</button><button type="button" class="pill" data-kind-btn="regression" onclick="setKind('regression', this)">Regressions (6)</button><button type="button" class="pill" data-kind-btn="fixed" onclick="setKind('fixed', this)">Fixed (0)</button><button type="button" class="pill " data-kind-btn="all" onclick="setKind('all', this)">All (68)</button></div><span id="diff-count" class="sub"></span></div>
+<div class="table-wrap"><table id="diff-table"><thead><tr><th>Diff</th><th>Engine</th><th>Check</th><th>Baseline</th><th>Candidate</th><th>p50 Delta (ms)</th><th>Diagnostic</th></tr></thead><tbody>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>disc.config</code></td><td>PASS</td><td>PASS</td><td>+394.24</td><td><code>registered IcebergCatalogProvider in DataFusion SessionContext</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>disc.config</code></td><td>PASS</td><td>PASS</td><td>-54.97</td><td><code>GET /v1/config?warehouse=icegauge_s3 HTTP 200 (attached iccat)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>disc.config</code></td><td>PASS</td><td>PASS</td><td>-130.65</td><td><code>RestCatalogBuilder::load succeeded</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>disc.config</code></td><td>PASS</td><td>PASS</td><td>-7.59</td><td><code>GET /v1/config?warehouse=icegauge_s3 HTTP 200</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>disc.oauth_token</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-17.46</td><td><code>Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>disc.oauth_token</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-20.25</td><td><code>Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, o...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>disc.oauth_token</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-11.61</td><td><code>Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>disc.oauth_token</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-5.04</td><td><code>Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, o...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>disc.list_namespaces</code></td><td>PASS</td><td>PASS</td><td>+4.55</td><td><code>DataFusion CatalogProvider resolved schema `icegauge_tck`</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>disc.list_namespaces</code></td><td>PASS</td><td>PASS</td><td>-37.04</td><td><code>DuckDB 2.0.1 duckdb-iceberg resolved namespace `icegauge_tck`</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>disc.list_namespaces</code></td><td>PASS</td><td>PASS</td><td>+22.74</td><td><code>listed 3 namespace(s), loaded `icegauge_tck`</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>disc.list_namespaces</code></td><td>PASS</td><td>PASS</td><td>+17.58</td><td><code>listed 3 namespace(s) via pyiceberg</code></td></tr>
+<tr data-kind="regression"><td><span class="badge badge-REGRESSION">REGRESSION</span></td><td><code>datafusion</code></td><td><code>v2.create_table</code></td><td>PASS</td><td>FAIL</td><td>-4319.27</td><td><code>Unexpected: Received response with unexpected status code</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v2.create_table</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+0.00</td><td><code>duckdb 2.0.1 duckdb-iceberg REST DDL write support unimplemented for external create (https://duckdb.org/docs/stable/core_extensions/iceb...</code></td></tr>
+<tr data-kind="regression"><td><span class="badge badge-REGRESSION">REGRESSION</span></td><td><code>iceberg-rust</code></td><td><code>v2.create_table</code></td><td>PASS</td><td>FAIL</td><td>-4594.68</td><td><code>Unexpected: Received response with unexpected status code</code></td></tr>
+<tr data-kind="regression"><td><span class="badge badge-REGRESSION">REGRESSION</span></td><td><code>pyiceberg</code></td><td><code>v2.create_table</code></td><td>PASS</td><td>FAIL</td><td>-5332.86</td><td><code>ForbiddenException: Not authorized to make this request. (request_id: 63b69481-0b91-4d2a-a68c-a00114ebf478)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>v2.load_table</code></td><td>PASS</td><td>PASS</td><td>-226.57</td><td><code>DataFusion IcebergCatalogProvider planned SELECT on orders_v2</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v2.load_table</code></td><td>PASS</td><td>PASS</td><td>+135.48</td><td><code>DuckDB 2.0.1 loaded v2 table schema (4 columns)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>v2.load_table</code></td><td>PASS</td><td>PASS</td><td>+32.32</td><td><code>verified FormatVersion::V2 metadata</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>v2.load_table</code></td><td>PASS</td><td>PASS</td><td>+542.45</td><td><code>loaded v2 table via pyiceberg</code></td></tr>
+<tr data-kind="regression"><td><span class="badge badge-REGRESSION">REGRESSION</span></td><td><code>datafusion</code></td><td><code>v2.schema_evolution</code></td><td>PASS</td><td>FAIL</td><td>-11227.64</td><td><code>Unexpected: Received response with unexpected status code</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v2.schema_evolution</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+0.00</td><td><code>duckdb 2.0.1 duckdb-iceberg does not support ALTER TABLE schema evolution over REST (https://duckdb.org/docs/stable/core_extensions/icebe...</code></td></tr>
+<tr data-kind="regression"><td><span class="badge badge-REGRESSION">REGRESSION</span></td><td><code>iceberg-rust</code></td><td><code>v2.schema_evolution</code></td><td>PASS</td><td>FAIL</td><td>-11599.00</td><td><code>Unexpected: Received response with unexpected status code</code></td></tr>
+<tr data-kind="regression"><td><span class="badge badge-REGRESSION">REGRESSION</span></td><td><code>pyiceberg</code></td><td><code>v2.schema_evolution</code></td><td>PASS</td><td>FAIL</td><td>-11360.71</td><td><code>ForbiddenException: Not authorized to make this request. (request_id: d43e98f0-8892-491a-ac7c-032cf4b412a4)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>v2.snapshot_history</code></td><td>PASS</td><td>PASS</td><td>+55.08</td><td><code>DataFusion queried Iceberg metadata table orders_v2$snapshots</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v2.snapshot_history</code></td><td>PASS</td><td>PASS</td><td>+124.60</td><td><code>DuckDB 2.0.1 iceberg_snapshots() read 2 snapshots</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>v2.snapshot_history</code></td><td>PASS</td><td>PASS</td><td>+129.74</td><td><code>verified 2 snapshots, current-snapshot-id=3148191468037572432</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>v2.snapshot_history</code></td><td>PASS</td><td>PASS</td><td>+110.44</td><td><code>verified 1 snapshot(s) via pyiceberg</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>v3.metadata_parse</code></td><td>PASS</td><td>PASS</td><td>+0.04</td><td><code>DataFusion planned SELECT against format-v3 table events_v3_managed</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v3.metadata_parse</code></td><td>PASS</td><td>PASS</td><td>+33.26</td><td><code>DuckDB 2.0.1 parsed format-v3 table schema (3 columns)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>v3.metadata_parse</code></td><td>PASS</td><td>PASS</td><td>-28.75</td><td><code>deserialized FormatVersion::V3 UC_MANAGED_ICEBERG metadata</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>v3.metadata_parse</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-15.71</td><td><code>pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResp...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>v3.deletion_vectors</code></td><td>PASS</td><td>PASS</td><td>-13.41</td><td><code>planned query on DV-enabled v3 table (iceberg-datafusion 0.11)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v3.deletion_vectors</code></td><td>PASS</td><td>PASS</td><td>+31.20</td><td><code>DuckDB 2.0.1 loaded v3 DV-enabled table snapshots (3 snapshots)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>v3.deletion_vectors</code></td><td>PASS</td><td>PASS</td><td>+198.20</td><td><code>parsed v3 snapshot deletion-vector summary metrics (added-dvs/removed-dvs)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>v3.deletion_vectors</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-10.62</td><td><code>pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResp...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>v3.row_lineage</code></td><td>PASS</td><td>PASS</td><td>-3.02</td><td><code>v3 row lineage metadata validated alongside DataFusion table provider</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v3.row_lineage</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+0.00</td><td><code>duckdb 2.0.1 does not expose Iceberg v3 row-lineage metadata columns (https://duckdb.org/docs/stable/core_extensions/iceberg/overview)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>v3.row_lineage</code></td><td>PASS</td><td>PASS</td><td>-9.69</td><td><code>next-row-id=5, first-row-id=3, added-rows=2</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>v3.row_lineage</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-34.78</td><td><code>pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResp...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>v3.variant_type</code></td><td>PASS</td><td>PASS</td><td>-3.90</td><td><code>DataFusion planned VARIANT column projection via VariantExtensionType</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v3.variant_type</code></td><td>PASS</td><td>PASS</td><td>+20.20</td><td><code>DuckDB 2.0.1 resolved Iceberg v3 VARIANT column natively</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>v3.variant_type</code></td><td>PASS</td><td>PASS</td><td>+10.74</td><td><code>resolved Type::Variant and Arrow VariantExtensionType</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>v3.variant_type</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-22.15</td><td><code>pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResp...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>v3.partition_to_liquid_clustering</code></td><td>FAIL</td><td>FAIL</td><td>-4932.68</td><td><code>Unexpected: Received response with unexpected status code</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>v3.partition_to_liquid_clustering</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+0.00</td><td><code>duckdb 2.0.1 does not support Iceberg REST partitioned CREATE TABLE or liquid clustering (https://duckdb.org/docs/stable/core_extensions/...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>v3.partition_to_liquid_clustering</code></td><td>FAIL</td><td>FAIL</td><td>-5015.60</td><td><code>Unexpected: Received response with unexpected status code</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>v3.partition_to_liquid_clustering</code></td><td>FAIL</td><td>FAIL</td><td>-5610.38</td><td><code>ForbiddenException: Not authorized to make this request. (request_id: c0c86a86-447f-494d-8c28-0ac33f87c39a)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>views.list_and_load</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-16.71</td><td><code>iceberg-datafusion 0.11.0 does not register Iceberg REST views (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>views.list_and_load</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+54.06</td><td><code>duckdb 2.0.1 duckdb-iceberg does not register Iceberg REST views (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_cat...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>views.list_and_load</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-15.05</td><td><code>iceberg-catalog-rest 0.11.0 lacks ViewCatalog support (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-r...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>views.list_and_load</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-25.79</td><td><code>pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>views.dialect_resolution</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-22.54</td><td><code>iceberg-datafusion 54.2.0 (iceberg-datafusion 0.11.0) parsed `spark` SQL AST, but catalog-qualified view planning failed (upstream: https...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>views.dialect_resolution</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+94.91</td><td><code>DuckDB 2.0.1 SQL resolution failed (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs): Catalog Error: Table w...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>views.dialect_resolution</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+0.00</td><td><code>iceberg-rust 0.11.0 is a catalog/table library without a SQL dialect planner (https://github.com/apache/iceberg-rust)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>views.dialect_resolution</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>-17.34</td><td><code>pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>cred.vended_credentials</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+301.58</td><td><code>Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Dat...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>cred.vended_credentials</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+73.09</td><td><code>Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Dat...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>cred.vended_credentials</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+160.82</td><td><code>Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Dat...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>cred.vended_credentials</code></td><td>UNSUPPORTED</td><td>UNSUPPORTED</td><td>+128.74</td><td><code>Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `s3://` storage (Dat...</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>conc.optimistic_conflict</code></td><td>PASS</td><td>PASS</td><td>+185.03</td><td><code>catalog enforced optimistic concurrency and surfaced 409 CommitFailedException</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>conc.optimistic_conflict</code></td><td>PASS</td><td>PASS</td><td>+362.06</td><td><code>catalog enforced optimistic concurrency (409 CommitFailedException)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>conc.optimistic_conflict</code></td><td>PASS</td><td>PASS</td><td>+345.66</td><td><code>catalog enforced optimistic concurrency and surfaced 409 CommitFailedException</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>conc.optimistic_conflict</code></td><td>PASS</td><td>PASS</td><td>+65.98</td><td><code>catalog enforced optimistic concurrency (409 CommitFailedException)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>datafusion</code></td><td><code>abac.row_filter_column_mask</code></td><td>PASS</td><td>PASS</td><td>-63.54</td><td><code>ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>duckdb</code></td><td><code>abac.row_filter_column_mask</code></td><td>PASS</td><td>PASS</td><td>+3.14</td><td><code>ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>iceberg-rust</code></td><td><code>abac.row_filter_column_mask</code></td><td>PASS</td><td>PASS</td><td>+72.57</td><td><code>ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</code></td></tr>
+<tr data-kind="unchanged"><td><span class="badge badge-UNCHANGED">UNCHANGED</span></td><td><code>pyiceberg</code></td><td><code>abac.row_filter_column_mask</code></td><td>PASS</td><td>PASS</td><td>-19.37</td><td><code>ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)</code></td></tr>
+</tbody></table></div>
+<script>
+let activeKind = 'changes';
+function applyKind() {
+  const rows = document.querySelectorAll('#diff-table tbody tr');
+  let vis = 0;
+  rows.forEach(tr => {
+    const k = tr.dataset.kind;
+    const show = activeKind === 'all' ||
+      (activeKind === 'changes' && k !== 'unchanged') ||
+      k === activeKind;
+    tr.classList.toggle('hidden', !show);
+    if (show) vis += 1;
+  });
+  const el = document.getElementById('diff-count');
+  if (el) el.textContent = 'Showing ' + vis + ' of ' + rows.length + ' pairs';
+}
+function setKind(k, btn) {
+  activeKind = k;
+  document.querySelectorAll('[data-kind-btn]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyKind();
+}
+function toggleTheme() {
+  const root = document.documentElement;
+  const cur = root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+}
+window.addEventListener('DOMContentLoaded', applyKind);
+</script></div></body></html>

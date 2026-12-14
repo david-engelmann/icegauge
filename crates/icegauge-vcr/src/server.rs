@@ -4,7 +4,7 @@ use crate::cassette::{
     normalize_rest_path, write_cassette_entry, CassetteEntry, CassetteStore, ReplayRequest,
 };
 use crate::error::VcrError;
-use crate::scrub::{scrub_headers, scrub_query};
+use crate::scrub::{scrub_headers, scrub_query, scrub_text};
 use axum::body::{to_bytes, Body};
 use axum::extract::State;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Request, Response, StatusCode, Uri};
@@ -28,6 +28,7 @@ pub struct ReplayServerHandle {
     shutdown_tx: Option<oneshot::Sender<()>>,
     task: Option<tokio::task::JoinHandle<()>>,
     cassette_count: usize,
+    state: ReplayState,
 }
 
 impl ReplayServerHandle {
@@ -44,6 +45,11 @@ impl ReplayServerHandle {
     /// Number of loaded cassettes.
     pub fn cassette_count(&self) -> usize {
         self.cassette_count
+    }
+
+    /// Returns a scrubbed JSON summary of cassette hit counts, unhit cassette IDs, and misses.
+    pub fn coverage_snapshot(&self) -> Value {
+        self.state.coverage_snapshot()
     }
 
     /// Gracefully shuts down the replay server.
@@ -68,6 +74,37 @@ impl Drop for ReplayServerHandle {
 #[derive(Clone)]
 struct ReplayState {
     store: Arc<CassetteStore>,
+    hits: Arc<Mutex<BTreeMap<String, usize>>>,
+    unmatched: Arc<Mutex<Vec<String>>>,
+}
+
+impl ReplayState {
+    fn coverage_snapshot(&self) -> Value {
+        let hits = self.hits.lock().map(|g| g.clone()).unwrap_or_default();
+        let unmatched = self.unmatched.lock().map(|g| g.clone()).unwrap_or_default();
+        let total_cassettes = self.store.len();
+        let hit_cassettes = self
+            .store
+            .entries()
+            .iter()
+            .filter(|e| hits.get(&e.id).copied().unwrap_or(0) > 0)
+            .count();
+        let unhit_ids: Vec<String> = self
+            .store
+            .entries()
+            .iter()
+            .filter(|e| hits.get(&e.id).copied().unwrap_or(0) == 0)
+            .map(|e| e.id.clone())
+            .collect();
+        json!({
+            "total_cassettes": total_cassettes,
+            "hit_cassettes": hit_cassettes,
+            "missed_cassettes": total_cassettes.saturating_sub(hit_cassettes),
+            "hit_counts": hits,
+            "unhit_ids": unhit_ids,
+            "unmatched_requests": unmatched,
+        })
+    }
 }
 
 /// Starts a deterministic offline Iceberg REST replay server backed by `cassettes_dir`.
@@ -77,13 +114,18 @@ pub async fn start_replay_server(
 ) -> Result<ReplayServerHandle, VcrError> {
     let store = Arc::new(CassetteStore::load_dir(cassettes_dir)?);
     let cassette_count = store.len();
-    let state = ReplayState { store };
+    let state = ReplayState {
+        store,
+        hits: Arc::new(Mutex::new(BTreeMap::new())),
+        unmatched: Arc::new(Mutex::new(Vec::new())),
+    };
 
     let app = Router::new()
         .route("/health", get(health_handler))
         .route("/_icegauge/health", get(health_handler))
+        .route("/_icegauge/coverage", get(coverage_handler))
         .fallback(replay_fallback)
-        .with_state(state);
+        .with_state(state.clone());
 
     let listener = TcpListener::bind(listen_addr).await?;
     let addr = listener.local_addr()?;
@@ -103,6 +145,7 @@ pub async fn start_replay_server(
         shutdown_tx: Some(shutdown_tx),
         task: Some(task),
         cassette_count,
+        state,
     })
 }
 
@@ -111,6 +154,10 @@ async fn health_handler(State(state): State<ReplayState>) -> Json<Value> {
         "status": "ok",
         "cassettes": state.store.len(),
     }))
+}
+
+async fn coverage_handler(State(state): State<ReplayState>) -> Json<Value> {
+    Json(state.coverage_snapshot())
 }
 
 async fn replay_fallback(State(state): State<ReplayState>, req: Request<Body>) -> Response<Body> {
@@ -133,6 +180,9 @@ async fn replay_fallback(State(state): State<ReplayState>, req: Request<Body>) -
     };
 
     if let Some(entry) = state.store.find_match(&replay_req) {
+        if let Ok(mut hits) = state.hits.lock() {
+            *hits.entry(entry.id.clone()).or_insert(0) += 1;
+        }
         let status = StatusCode::from_u16(entry.status).unwrap_or(StatusCode::OK);
         let mut resp_headers = HeaderMap::new();
         for (k, v) in &entry.response_headers {
@@ -167,6 +217,12 @@ async fn replay_fallback(State(state): State<ReplayState>, req: Request<Body>) -
         *resp.headers_mut() = resp_headers;
         resp
     } else {
+        if let Ok(mut unmatched) = state.unmatched.lock() {
+            let sig = scrub_text(&format!("{method} {}", normalize_rest_path(&path)));
+            if unmatched.len() < 128 && !unmatched.contains(&sig) {
+                unmatched.push(sig);
+            }
+        }
         let err_body = json!({
             "error": {
                 "message": format!("No matching cassette for {method} {}", normalize_rest_path(&path)),

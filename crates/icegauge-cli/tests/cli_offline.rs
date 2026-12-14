@@ -303,5 +303,94 @@ enable_abac_checks = true
         .expect("execute concurrency-abac with --fail-on-error");
     assert_eq!(fail_on_abac.status.code(), Some(2));
 
+    // 8. `icegauge report --format junit` and `--format badge`
+    let junit_out = temp.path().join("results.junit.xml");
+    let junit_status = Command::new(bin)
+        .args([
+            "report",
+            "--input",
+            json_out.to_str().unwrap(),
+            "--format",
+            "junit",
+            "--out",
+            junit_out.to_str().unwrap(),
+        ])
+        .output()
+        .await
+        .expect("execute report junit");
+    assert!(junit_status.status.success());
+    let junit_str = std::fs::read_to_string(&junit_out).unwrap();
+    assert!(junit_str.contains("<testsuites"));
+
+    let badge_out = temp.path().join("badge.svg");
+    let badge_status = Command::new(bin)
+        .args([
+            "report",
+            "--input",
+            json_out.to_str().unwrap(),
+            "--format",
+            "badge",
+            "--out",
+            badge_out.to_str().unwrap(),
+        ])
+        .output()
+        .await
+        .expect("execute report badge");
+    assert!(badge_status.status.success());
+    let badge_str = std::fs::read_to_string(&badge_out).unwrap();
+    assert!(badge_str.contains("<svg"));
+
+    // 9. `icegauge diff`
+    let diff_html_out = temp.path().join("diff.html");
+    let diff_status = Command::new(bin)
+        .args([
+            "diff",
+            "--baseline",
+            json_out.to_str().unwrap(),
+            "--candidate",
+            json_out.to_str().unwrap(),
+            "--format",
+            "html",
+            "--out",
+            diff_html_out.to_str().unwrap(),
+            "--fail-on-regression",
+        ])
+        .output()
+        .await
+        .expect("execute icegauge diff");
+    assert_eq!(diff_status.status.code(), Some(0));
+    assert!(std::fs::read_to_string(&diff_html_out)
+        .unwrap()
+        .contains("icegauge Conformance Diff"));
+
+    // 10. `icegauge init` & `icegauge doctor`
+    let init_out = temp.path().join("nessie.toml");
+    let init_status = Command::new(bin)
+        .args([
+            "init",
+            "--template",
+            "nessie",
+            "--out",
+            init_out.to_str().unwrap(),
+        ])
+        .output()
+        .await
+        .expect("execute icegauge init");
+    assert!(init_status.status.success());
+    assert!(std::fs::read_to_string(&init_out)
+        .unwrap()
+        .contains("name = \"nessie\""));
+
+    let doctor_status = Command::new(bin)
+        .args([
+            "doctor",
+            "--cassettes",
+            root.join("cassettes").to_str().unwrap(),
+        ])
+        .output()
+        .await
+        .expect("execute icegauge doctor");
+    assert_eq!(doctor_status.status.code(), Some(0));
+
     replay.shutdown().await;
 }

@@ -526,6 +526,30 @@ mod tests {
             .unwrap();
         assert_eq!(err_resp.status(), 409);
 
+        let cov: serde_json::Value = client
+            .get(format!("{}/_icegauge/coverage", replay.url()))
+            .send()
+            .await
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(cov["total_cassettes"], 2);
+        assert_eq!(cov["hit_cassettes"], 2);
+        assert_eq!(cov["missed_cassettes"], 0);
+
+        let miss_resp = client
+            .get(format!("{}/v1/unknown/path", replay.url()))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(miss_resp.status(), 404);
+        let snap = replay.coverage_snapshot();
+        assert_eq!(
+            snap["unmatched_requests"][0],
+            serde_json::json!("GET /v1/unknown/path")
+        );
+
         replay.shutdown().await;
     }
 

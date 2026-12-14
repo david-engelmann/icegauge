@@ -1,0 +1,11 @@
+# Apache Gravitino Iceberg REST Catalog profile (local or self-hosted)
+
+name = "gravitino"
+catalog_uri = "http://127.0.0.1:9001/iceberg"
+warehouse = "icegauge_catalog"
+namespace = "icegauge_tck"
+auth_mode = "none"
+vended_credentials = false
+enable_v3_checks = false
+enable_view_checks = true
+enable_abac_checks = false

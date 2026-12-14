@@ -7,8 +7,10 @@ use icegauge_engines::rest_probe::RestProbe;
 use icegauge_engines::{driver_for, run_suite, EngineError, EngineKind, EngineRunConfig};
 use icegauge_spec::scrub::{assert_no_secrets, verify_path_no_secrets};
 use icegauge_spec::{
-    all_checks, checks_for_profile, render_html_report, render_json_report, render_markdown_report,
-    CatalogProfile, CheckStatus, CheckSuite, ConformanceReport, SpecError,
+    all_checks, checks_for_profile, diff_reports, render_badge_svg, render_diff_html,
+    render_diff_json, render_diff_markdown, render_html_report, render_json_report,
+    render_junit_report, render_markdown_report, CatalogProfile, CheckStatus, CheckSuite,
+    ConformanceReport, ReportDiff, SpecError,
 };
 use icegauge_vcr::{start_record_proxy, start_replay_server, verify_cassette_dir, VcrError};
 use serde_json::Value;
@@ -28,8 +30,16 @@ enum CliError {
     Io(#[from] std::io::Error),
     #[error("JSON error: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("invalid report format `{0}` (expected `markdown`, `json`, or `html`)")]
+    #[error(
+        "invalid report format `{0}` (expected `markdown`, `json`, `html`, `junit`, or `badge`)"
+    )]
     InvalidFormat(String),
+    #[error("invalid diff format `{0}` (expected `markdown`, `json`, or `html`)")]
+    InvalidDiffFormat(String),
+    #[error("unknown profile template `{0}` (expected `unity-catalog`, `lakekeeper`, `polaris`, `aws-s3-tables`, `nessie`, or `gravitino`)")]
+    InvalidTemplate(String),
+    #[error("output file `{}` already exists (pass `--force` to overwrite)", .0.display())]
+    AlreadyExists(PathBuf),
     #[error("secret leak check failed: {}", .0.join("; "))]
     SecretLeak(Vec<String>),
 }
@@ -70,7 +80,7 @@ enum Commands {
         #[arg(
             long,
             default_value = "json",
-            help = "Output format: json, markdown, or html"
+            help = "Output format: json, markdown, html, junit, or badge"
         )]
         format: String,
         #[arg(long, help = "Filter to a single suite slug (e.g. v3-uc)")]
@@ -103,19 +113,72 @@ enum Commands {
             help = "Local host:port bind address for the replay server"
         )]
         listen: String,
+        #[arg(
+            long,
+            help = "Write scrubbed JSON cassette hit/miss coverage summary on shutdown"
+        )]
+        coverage_out: Option<PathBuf>,
     },
-    /// Render a JSON results file as a Markdown, HTML, or formatted JSON compatibility matrix.
+    /// Render a JSON results file as Markdown, HTML, JUnit XML, SVG badge, or JSON.
     Report {
         #[arg(long, help = "Path to JSON results produced by `icegauge run`")]
         input: PathBuf,
         #[arg(
             long,
             default_value = "markdown",
-            help = "Output format: markdown, html, or json"
+            help = "Output format: markdown, html, json, junit, or badge"
         )]
         format: String,
         #[arg(long, help = "Write rendered report to file instead of stdout")]
         out: Option<PathBuf>,
+    },
+    /// Compare two JSON conformance reports and highlight regressions, fixes, and latency deltas.
+    Diff {
+        #[arg(
+            long,
+            help = "Path to the baseline JSON report produced by `icegauge run`"
+        )]
+        baseline: PathBuf,
+        #[arg(
+            long,
+            help = "Path to the candidate JSON report produced by `icegauge run`"
+        )]
+        candidate: PathBuf,
+        #[arg(
+            long,
+            default_value = "markdown",
+            help = "Output format: markdown, html, or json"
+        )]
+        format: String,
+        #[arg(long, help = "Write rendered diff report to file instead of stdout")]
+        out: Option<PathBuf>,
+        #[arg(
+            long,
+            help = "Exit with code 2 if any PASS check regressed to FAIL or UNSUPPORTED"
+        )]
+        fail_on_regression: bool,
+    },
+    /// Diagnose local CLI, Rust/Python/DuckDB engine drivers, and committed cassette health offline.
+    Doctor {
+        #[arg(
+            long,
+            default_value = "cassettes",
+            help = "Optional cassettes root directory to verify for secret leaks"
+        )]
+        cassettes: PathBuf,
+    },
+    /// Scaffold a clean TOML catalog profile template with zero embedded secrets.
+    Init {
+        #[arg(
+            long,
+            default_value = "unity-catalog",
+            help = "Template: unity-catalog, lakekeeper, polaris, aws-s3-tables, nessie, or gravitino"
+        )]
+        template: String,
+        #[arg(long, help = "Destination path to write the TOML profile")]
+        out: PathBuf,
+        #[arg(long, help = "Overwrite destination file if it already exists")]
+        force: bool,
     },
     /// Verify environment variables, REST endpoint, seed tables, and local engine runtimes before live capture.
     Preflight {
@@ -275,7 +338,11 @@ async fn run_cli() -> Result<i32, CliError> {
             handle.shutdown().await;
             println!("recorded {count} scrubbed cassette(s)");
         }
-        Commands::Replay { cassettes, listen } => {
+        Commands::Replay {
+            cassettes,
+            listen,
+            coverage_out,
+        } => {
             let handle = start_replay_server(&cassettes, &listen).await?;
             println!(
                 "icegauge replay server listening on {} ({} cassettes from {})",
@@ -284,7 +351,13 @@ async fn run_cli() -> Result<i32, CliError> {
                 cassettes.display()
             );
             tokio::signal::ctrl_c().await?;
+            let snapshot = handle.coverage_snapshot();
             handle.shutdown().await;
+            if let Some(path) = coverage_out {
+                let serialized = serde_json::to_string_pretty(&snapshot)?;
+                write_output_file(&path, &serialized)?;
+                println!("wrote scrubbed replay coverage to {}", path.display());
+            }
         }
         Commands::Report { input, format, out } => {
             let raw = std::fs::read_to_string(&input)?;
@@ -296,6 +369,44 @@ async fn run_cli() -> Result<i32, CliError> {
             } else {
                 println!("{rendered}");
             }
+        }
+        Commands::Diff {
+            baseline,
+            candidate,
+            format,
+            out,
+            fail_on_regression,
+        } => {
+            let base_raw = std::fs::read_to_string(&baseline)?;
+            let cand_raw = std::fs::read_to_string(&candidate)?;
+            let base_report: ConformanceReport = serde_json::from_str(&base_raw)?;
+            let cand_report: ConformanceReport = serde_json::from_str(&cand_raw)?;
+            let diff = diff_reports(&base_report, &cand_report);
+            let rendered = format_diff(&diff, &format)?;
+            if let Some(out_path) = out {
+                write_output_file(&out_path, &rendered)?;
+                println!("wrote {} diff report to {}", format, out_path.display());
+            } else {
+                println!("{rendered}");
+            }
+            if fail_on_regression && diff.summary.regressions > 0 {
+                return Ok(2);
+            }
+        }
+        Commands::Doctor { cassettes } => {
+            return run_doctor(&cassettes).await;
+        }
+        Commands::Init {
+            template,
+            out,
+            force,
+        } => {
+            if out.exists() && !force {
+                return Err(CliError::AlreadyExists(out));
+            }
+            let content = profile_template(&template)?;
+            write_output_file(&out, content)?;
+            println!("wrote `{template}` profile template to {}", out.display());
         }
         Commands::Preflight {
             profile,
@@ -683,6 +794,103 @@ fn format_report(report: &ConformanceReport, format: &str) -> Result<String, Cli
         "markdown" | "md" => Ok(render_markdown_report(report)),
         "html" => Ok(render_html_report(report)),
         "json" => Ok(render_json_report(report)?),
+        "junit" | "xml" => Ok(render_junit_report(report)),
+        "badge" | "svg" => Ok(render_badge_svg(report)),
         other => Err(CliError::InvalidFormat(other.to_string())),
+    }
+}
+
+fn format_diff(diff: &ReportDiff, format: &str) -> Result<String, CliError> {
+    match format.trim().to_ascii_lowercase().as_str() {
+        "markdown" | "md" => Ok(render_diff_markdown(diff)),
+        "html" => Ok(render_diff_html(diff)),
+        "json" => Ok(render_diff_json(diff)?),
+        other => Err(CliError::InvalidDiffFormat(other.to_string())),
+    }
+}
+
+fn profile_template(name: &str) -> Result<&'static str, CliError> {
+    match name.trim().to_ascii_lowercase().as_str() {
+        "unity-catalog" | "uc" | "databricks" => {
+            Ok(include_str!("../../../profiles/unity-catalog.toml"))
+        }
+        "lakekeeper" => Ok(include_str!("../../../profiles/lakekeeper.toml")),
+        "polaris" | "local-polaris" => Ok(include_str!("../../../profiles/local-polaris.toml")),
+        "aws-s3-tables" | "s3-tables" | "s3tables" => {
+            Ok(include_str!("../../../profiles/aws-s3-tables.toml"))
+        }
+        "nessie" => Ok(include_str!("../../../profiles/nessie.toml")),
+        "gravitino" => Ok(include_str!("../../../profiles/gravitino.toml")),
+        other => Err(CliError::InvalidTemplate(other.to_string())),
+    }
+}
+
+async fn run_doctor(cassettes_root: &Path) -> Result<i32, CliError> {
+    println!("icegauge doctor v{}", env!("CARGO_PKG_VERSION"));
+    let mut issues = 0usize;
+
+    for kind in [
+        EngineKind::IcebergRust,
+        EngineKind::DataFusion,
+        EngineKind::DuckDb,
+        EngineKind::PyIceberg,
+    ] {
+        let avail = driver_for(kind).probe().await;
+        if avail.available {
+            println!("[OK]   engine.{:<14} {}", avail.engine, avail.version);
+        } else {
+            let reason = avail
+                .reason
+                .unwrap_or_else(|| "runtime unavailable".to_string());
+            println!("[WARN] engine.{:<14} {}", avail.engine, reason);
+            if matches!(kind, EngineKind::IcebergRust | EngineKind::DataFusion) {
+                issues += 1;
+            }
+        }
+    }
+
+    if cassettes_root.exists() {
+        let mut checked_dirs = 0usize;
+        if let Ok(entries) = std::fs::read_dir(cassettes_root) {
+            let mut dirs: Vec<PathBuf> = entries
+                .filter_map(|e| e.ok().map(|v| v.path()))
+                .filter(|p| p.is_dir())
+                .collect();
+            dirs.sort();
+            for dir in dirs {
+                match verify_cassette_dir(&dir) {
+                    Ok(count) => {
+                        checked_dirs += 1;
+                        println!(
+                            "[OK]   cassettes.{:<11} {} file(s) clean",
+                            dir.file_name().and_then(|n| n.to_str()).unwrap_or("dir"),
+                            count
+                        );
+                    }
+                    Err(err) => {
+                        issues += 1;
+                        println!("[FAIL] cassettes ({}): {}", dir.display(), err);
+                    }
+                }
+            }
+        }
+        if checked_dirs == 0 {
+            if let Ok(count) = verify_cassette_dir(cassettes_root) {
+                println!("[OK]   cassettes             {} file(s) clean", count);
+            }
+        }
+    } else {
+        println!(
+            "[INFO] cassettes root `{}` not present in cwd (pass `--cassettes <DIR>` to verify)",
+            cassettes_root.display()
+        );
+    }
+
+    if issues == 0 {
+        println!("doctor PASSED — core runtime and cassettes healthy.");
+        Ok(0)
+    } else {
+        println!("doctor found {issues} issue(s).");
+        Ok(1)
     }
 }

@@ -12,7 +12,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-icegauge-spec = { path = "../icegauge-spec", version = "0.1.0" }
+icegauge-spec = { path = "../icegauge-spec", version = "0.2.0" }
 async-trait.workspace = true
 chrono.workspace = true
 datafusion.workspace = true
@@ -28,5 +28,5 @@ tracing.workspace = true
 url.workspace = true
 
 [dev-dependencies]
-icegauge-vcr = { path = "../icegauge-vcr", version = "0.1.0" }
+icegauge-vcr = { path = "../icegauge-vcr", version = "0.2.0" }
 tempfile.workspace = true

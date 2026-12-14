@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+- **Regression & Compatibility Diff (`icegauge diff` & `icegauge_spec::diff`):** Compare two JSON conformance reports (`markdown`, `html`, or `json`) with `Regression`, `Fixed`, `Changed`, `Added`, `Removed`, and `Unchanged` classification, `p50` latency deltas, interactive HTML filter pills, and `--fail-on-regression` exit code `2` gating.
+- **CI Native Reporting (`--format junit|badge`):** Added `render_junit_report` (JUnit `<testsuites>` XML) and `render_badge_svg` (self-contained SVG status badge) for `icegauge run` and `icegauge report`, plus `.xml`/`.svg` secret scanning in `verify-outputs`.
+- **Replay Coverage Telemetry (`/_icegauge/coverage` & `--coverage-out`):** Track per-cassette hit counts, unhit cassette IDs, and scrubbed unmatched request paths during offline replay.
+- **Developer Tooling (`icegauge doctor`, `icegauge init` & `cargo-binstall`):** One-command offline engine/cassette diagnostics, TOML profile scaffolding across 6 catalog templates, and `[package.metadata.binstall]` release archive metadata.
+- **Multi-Catalog Profiles & Roadmap:** Added `profiles/aws-s3-tables.toml`, `profiles/nessie.toml`, `profiles/gravitino.toml`, and `ROADMAP.md`.
+- **GitHub Pages Portal (`docs/` & `.github/workflows/pages.yml`):** Live interactive compatibility portal showcasing Databricks R2, S3, and R2-vs-S3 Diff HTML matrices.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

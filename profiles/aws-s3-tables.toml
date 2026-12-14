@@ -1,0 +1,14 @@
+# AWS S3 Tables Iceberg REST endpoint profile
+# Export AWS_REGION and AWS_S3_TABLES_TOKEN (or use an AWS SigV4 proxy) before running `icegauge`:
+#   export AWS_REGION="us-east-1"
+#   export ICEGAUGE_TOKEN="<bearer-or-proxy-token>"
+
+name = "aws-s3-tables"
+catalog_uri = "https://s3tables.${AWS_REGION}.amazonaws.com/iceberg"
+warehouse = "${AWS_S3_TABLES_BUCKET_ARN}"
+namespace = "icegauge_tck"
+auth_mode = "oauth2"
+vended_credentials = true
+enable_v3_checks = false
+enable_view_checks = false
+enable_abac_checks = false

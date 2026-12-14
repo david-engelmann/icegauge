@@ -1,18 +1,23 @@
 //! Conformance check registry, catalog profiles, and report schemas.
 
 pub mod checks;
+pub mod diff;
 pub mod error;
 pub mod profile;
 pub mod report;
 pub mod scrub;
 
 pub use checks::{all_checks, checks_for_profile, find_check, CheckSpec, CheckSuite};
+pub use diff::{
+    diff_reports, render_diff_html, render_diff_json, render_diff_markdown, DiffEntry, DiffKind,
+    DiffSummary, ReportDiff,
+};
 pub use error::SpecError;
 pub use profile::CatalogProfile;
 pub use report::{
-    escape_html, format_inline_code, percentile_ms, render_html_report, render_json_report,
-    render_markdown_report, summarize_engines, truncate_excerpt, CheckEvidence, CheckOutcome,
-    CheckStatus, ConformanceReport, EngineSummary,
+    escape_html, format_inline_code, percentile_ms, render_badge_svg, render_html_report,
+    render_json_report, render_junit_report, render_markdown_report, summarize_engines,
+    truncate_excerpt, CheckEvidence, CheckOutcome, CheckStatus, ConformanceReport, EngineSummary,
 };
 
 #[cfg(test)]
@@ -45,6 +50,130 @@ mod tests {
         let lakekeeper: CatalogProfile = toml::from_str(lakekeeper_raw).unwrap();
         assert_eq!(lakekeeper.name, "lakekeeper");
         assert!(lakekeeper.enable_v3_checks);
+
+        for (raw, expected_name) in [
+            (
+                include_str!("../../../profiles/aws-s3-tables.toml"),
+                "aws-s3-tables",
+            ),
+            (include_str!("../../../profiles/nessie.toml"), "nessie"),
+            (
+                include_str!("../../../profiles/gravitino.toml"),
+                "gravitino",
+            ),
+        ] {
+            let prof: CatalogProfile = toml::from_str(raw).unwrap();
+            assert_eq!(prof.name, expected_name);
+        }
+    }
+
+    #[test]
+    fn diff_junit_and_badge_render_cleanly_and_scrub_secrets() {
+        let base_outcomes = vec![
+            CheckOutcome {
+                check_id: "disc.config".into(),
+                suite: CheckSuite::Discovery,
+                engine: "iceberg-rust".into(),
+                engine_version: "0.11.0".into(),
+                status: CheckStatus::Pass,
+                p50_ms: 1.0,
+                p95_ms: 1.5,
+                http_status: Some(200),
+                error_model: None,
+                stderr_excerpt: None,
+                notes: None,
+                evidence: None,
+            },
+            CheckOutcome {
+                check_id: "v2.create_table".into(),
+                suite: CheckSuite::V2Core,
+                engine: "iceberg-rust".into(),
+                engine_version: "0.11.0".into(),
+                status: CheckStatus::Fail,
+                p50_ms: 4.0,
+                p95_ms: 5.0,
+                http_status: Some(403),
+                error_model: None,
+                stderr_excerpt: Some("Forbidden".into()),
+                notes: None,
+                evidence: None,
+            },
+        ];
+        let cand_outcomes = vec![
+            CheckOutcome {
+                check_id: "disc.config".into(),
+                suite: CheckSuite::Discovery,
+                engine: "iceberg-rust".into(),
+                engine_version: "0.11.0".into(),
+                status: CheckStatus::Fail,
+                p50_ms: 3.5,
+                p95_ms: 4.0,
+                http_status: Some(500),
+                error_model: None,
+                stderr_excerpt: Some("secret AKIAIOSFODNN7EXAMPLE leaked".into()),
+                notes: None,
+                evidence: None,
+            },
+            CheckOutcome {
+                check_id: "v2.create_table".into(),
+                suite: CheckSuite::V2Core,
+                engine: "iceberg-rust".into(),
+                engine_version: "0.11.0".into(),
+                status: CheckStatus::Pass,
+                p50_ms: 2.0,
+                p95_ms: 2.5,
+                http_status: Some(200),
+                error_model: None,
+                stderr_excerpt: None,
+                notes: None,
+                evidence: None,
+            },
+        ];
+        let base = ConformanceReport {
+            schema_version: "1.0".into(),
+            generated_at: "2026-12-13T00:00:00Z".into(),
+            profile_name: "base".into(),
+            catalog_uri: "http://127.0.0.1:8181".into(),
+            warehouse: "r2".into(),
+            namespace: "ns".into(),
+            engines: summarize_engines(
+                &[("iceberg-rust".into(), "0.11.0".into(), true)],
+                &base_outcomes,
+            ),
+            outcomes: base_outcomes,
+        };
+        let cand = ConformanceReport {
+            schema_version: "1.0".into(),
+            generated_at: "2026-12-14T00:00:00Z".into(),
+            profile_name: "cand".into(),
+            catalog_uri: "http://127.0.0.1:8181".into(),
+            warehouse: "s3".into(),
+            namespace: "ns".into(),
+            engines: summarize_engines(
+                &[("iceberg-rust".into(), "0.11.0".into(), true)],
+                &cand_outcomes,
+            ),
+            outcomes: cand_outcomes,
+        };
+
+        let diff = diff_reports(&base, &cand);
+        assert_eq!(diff.summary.regressions, 1);
+        assert_eq!(diff.summary.fixed, 1);
+        let diff_md = render_diff_markdown(&diff);
+        let diff_html = render_diff_html(&diff);
+        let diff_json = render_diff_json(&diff).unwrap();
+        let junit = render_junit_report(&cand);
+        let badge = render_badge_svg(&cand);
+
+        assert!(diff_md.contains("REGRESSION"));
+        assert!(diff_html.contains("icegauge Conformance Diff"));
+        assert!(junit.contains("<testsuites"));
+        assert!(junit.contains("<failure"));
+        assert!(badge.contains("<svg"));
+        for rendered in [&diff_md, &diff_html, &diff_json, &junit, &badge] {
+            scrub::assert_no_secrets(rendered).expect("new format must not leak secrets");
+            assert!(!rendered.contains("AKIAIOSFODNN7EXAMPLE"));
+        }
     }
 
     #[test]

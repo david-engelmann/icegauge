@@ -1,6 +1,6 @@
-# icegauge 0.1.0 Launch-Readiness Report
+# icegauge 0.2.0 Launch-Readiness Report
 
-**Status:** Complete (2026-12-13)
+**Status:** Complete (`0.1.0` shipped `2026-12-13`, `0.2.0` roadmap Milestones A–C verified `2026-12-14`)
 **Final Verdict:** **Ready with known limitations**
 
 ---
@@ -76,18 +76,18 @@
 | --- | --- | --- |
 | Format | `cargo fmt --all -- --check` | Passed (exit `0`) |
 | Clippy | `cargo clippy --workspace --all-targets --offline -- -D warnings` | Passed (exit `0`, zero warnings) |
-| Workspace tests + `proptest` | `cargo test --workspace --offline` | Passed: **25 passed, 0 failed** (`10` `icegauge-spec`, `12` `icegauge-vcr`, `2` `icegauge-engines`, `1` `icegauge-cli`) |
+| Workspace tests + `proptest` | `cargo test --workspace --offline` | Passed (`0.2.0`): **26 passed, 0 failed** (`11` `icegauge-spec` incl. diff/junit/badge, `12` `icegauge-vcr` incl. `/_icegauge/coverage`, `2` `icegauge-engines`, `1` `icegauge-cli` incl. diff/doctor/init/junit/badge) |
 | Documentation | `cargo doc --workspace --no-deps --offline` | Passed (exit `0`, zero warnings) |
 | Packaging (`icegauge-spec`) | `cargo package -p icegauge-spec --allow-dirty --offline` | Passed (packaged & verified, zero warnings) |
 | Packaging (workspace) | `cargo package --workspace --allow-dirty --no-verify --offline` | Passed (`icegauge-spec`, `icegauge-vcr`, `icegauge-engines`, `icegauge-cli` packaged cleanly; `--no-verify` used offline since `icegauge-*` crates are not published to crates.io) |
 | Supply chain (`cargo-deny`) | `cargo deny --offline check` | Passed: `advisories ok, bans ok, licenses ok, sources ok` (`bzip2-1.0.6` and 4 upstream transitive `unmaintained` advisories documented in `deny.toml`) |
 | Advisory scan (`cargo-audit`) | `cargo audit --no-fetch` | Passed (exit `0`): **0 vulnerabilities**, 4 allowed `unmaintained` warnings (`RUSTSEC-2026-0543` chrono, `RUSTSEC-2026-0555` chrono-tz, `RUSTSEC-2026-0542` humantime, `RUSTSEC-2024-0436` paste) |
-| Python runner & package | `uv build python --out-dir /tmp/icegauge-pypi-dist && python3 -m py_compile python/icegauge_pyiceberg/*.py && python3 -m unittest discover -s python/tests -v` | Passed (`icegauge_pyiceberg-0.1.0` wheel + sdist built; **4 passed, 0 failed**) |
-| Publishing OIDC setup (browser) | Automated browser setup across `pypi.org`, `github.com`, and `crates.io` | PyPI Pending Trusted Publisher registered (`icegauge-pyiceberg` -> `david-engelmann/icegauge`, `release.yml`, env `pypi`); GitHub environments `pypi` and `crates-io` created on `david-engelmann/icegauge`; `crates.io` confirmed unclaimed (404) & no pre-publish pending publisher UI |
+| Python runner & package | `uv build python --out-dir /tmp/icegauge-pypi-dist && python3 -m py_compile python/icegauge_pyiceberg/*.py && python3 -m unittest discover -s python/tests -v` | Passed (`icegauge_pyiceberg-0.2.0` wheel + sdist built; **4 passed, 0 failed**) |
+| Publishing OIDC setup (browser) | Automated browser setup across `pypi.org`, `github.com`, and `crates.io` | PyPI Pending Trusted Publisher registered (`icegauge-pyiceberg` -> `david-engelmann/icegauge`, `release.yml`, env `pypi`); GitHub environments `pypi` and `crates-io` created on `david-engelmann/icegauge`; all 4 crates published & OIDC Trusted Publishing active (`id: 44140, 44141, 44142, 44144`) |
 | Cassette leak scan | `icegauge verify-cassettes` (`synthetic-uc`, `databricks-uc-v3`, `databricks-uc-v3-s3`) | Passed: `17`, `39`, `30` (`86` total cassettes, zero leaks) |
-| Output & doc leak scan | `icegauge verify-outputs --path cassettes --path reports --path README.md --path COMPATIBILITY.md --path SECURITY.md --path CHANGELOG.md --path .agent/LAUNCH_REPORT.md` | Passed: **`98` files verified, zero leaks** |
+| Output & doc leak scan | `icegauge verify-outputs --path docs --path reports --path cassettes --path profiles --path python --path .agent --path README.md --path ROADMAP.md --path COMPATIBILITY.md --path SECURITY.md --path CHANGELOG.md --path CONTRIBUTING.md --path DATABRICKS_CAPTURE.md` | Passed (`0.2.0`): **`128` files verified, zero leaks** |
 | 4-Engine offline replay parity | `icegauge replay --cassettes cassettes/databricks-uc-v3` + `icegauge run --engines iceberg-rust,datafusion,duckdb,pyiceberg --iterations 1` | Passed: exact live R2 parity (`iceberg-rust` `12P/1F/4U`, `datafusion` `12P/1F/4U`, `duckdb` `9P/0F/8U`, `pyiceberg` `8P/1F/8U` = **41P / 3F / 24U**) |
-| Browser HTML UI verification | Automated `browser` subagent over `reports/databricks-uc-matrix.html` & `reports/databricks-uc-s3-matrix.html` (`1440x900` & `900x800`) | Passed: `0` console/network errors; verified Light/Dark theme toggle, Suite & Verdict pills, live search, `Expand All Evidence`, evidence `Copy`, segmented bars, and responsive overflow |
+| Browser HTML UI verification | Automated `browser` subagent over `docs/index.html`, `reports/databricks-uc-matrix.html`, `reports/databricks-uc-s3-matrix.html`, and `reports/databricks-r2-vs-s3-diff.html` (`1440x900` & `900x800`) | Passed: `0` console/network errors; verified iframe theme sync, Diff URL wrapping (`1278 <= 1280` at 1440px, `850 <= 852` at 900px), Suite/Verdict filters, live search, `Expand All Evidence`, and `Copy` |
 | Workflow lint | `actionlint .github/workflows/*.yml` | Passed (exit `0`) |
 | Fresh-clone quickstart + `/verify` | Copied repo (excluding `target/`, `.venv/`, `.git/`) to `/tmp/icegauge-fresh-clone`, built `--release`, installed `.venv` from `requirements.lock` + DuckDB extensions, ran offline `replay` (`cassettes/databricks-uc-v3`) + `run` + `report` + `verify-outputs`, ran `fmt`, `clippy`, `cargo test --workspace`, `cargo doc --workspace --no-deps`, then `rm -rf /tmp/icegauge-fresh-clone` | Passed (exit `0`, `FRESH_CLONE_VERIFIED_OK`, zero leaks, temp clone deleted) |
 

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>icegauge — Multi-Engine Iceberg REST Conformance Portal</title>
+<style>
+:root {
+  --bg: #ffffff; --surface: #f6f8fa; --surface-alt: #eef2f6; --border: #d0d7de;
+  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-soft: rgba(9, 105, 218, 0.12);
+  --pass: #1a7f37; --fail: #cf222e; --warn: #bf8700;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
+    --pass: #3fb950; --fail: #f85149; --warn: #d29922;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d;
+  --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
+  --pass: #3fb950; --fail: #f85149; --warn: #d29922;
+}
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; }
+.hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
+.hero h1 { margin: 0; font-size: 1.85rem; letter-spacing: -0.02em; }
+.hero p { margin: 0.3rem 0 0; color: var(--muted); max-width: 72ch; font-size: 0.95rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.btn, a.btn { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 0.42rem 0.78rem; font-size: 0.84rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+.btn:hover, a.btn:hover { border-color: var(--accent); color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }
+.stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat .v { font-size: 1.25rem; font-weight: 700; margin-top: 0.2rem; }
+.stat .s { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+.install-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
+.install-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem; }
+.install-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 0.3rem; }
+.install-card code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; word-break: break-all; }
+.tabs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.tab { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.48rem 0.9rem; font-size: 0.87rem; font-weight: 500; cursor: pointer; }
+.tab:hover { border-color: var(--accent); }
+.tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.frame-shell { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+iframe { width: 100%; height: 78vh; min-height: 620px; border: none; display: block; }
+footer { margin-top: 1.25rem; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>icegauge Compatibility Portal</h1>
+      <p>Executable multi-engine Iceberg REST conformance suite comparing <code>iceberg-rust</code>, Apache DataFusion, DuckDB, and PyIceberg across live-captured, token-scrubbed catalog fixtures.</p>
+    </div>
+    <div class="links">
+      <a class="btn" href="https://github.com/david-engelmann/icegauge" target="_blank" rel="noopener">GitHub Repo</a>
+      <a class="btn" href="https://crates.io/crates/icegauge-cli" target="_blank" rel="noopener">crates.io</a>
+      <a class="btn" href="https://pypi.org/project/icegauge-pyiceberg/" target="_blank" rel="noopener">PyPI</a>
+      <button type="button" id="portal-theme-toggle" class="btn" onclick="togglePortalTheme()">Toggle Theme</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k">Engines Measured</div>
+      <div class="v">4 Engines / 17 Checks</div>
+      <div class="s">iceberg-rust 0.11, DataFusion 54.2, DuckDB 2.0.1, PyIceberg 0.12</div>
+    </div>
+    <div class="stat">
+      <div class="k">Databricks UC (External R2)</div>
+      <div class="v" style="color:var(--pass)">41 PASS / 3 FAIL / 24 UNSUP</div>
+      <div class="s">39 scrubbed cassettes &middot; 100% offline replay parity</div>
+    </div>
+    <div class="stat">
+      <div class="k">Databricks UC (Default S3)</div>
+      <div class="v" style="color:var(--warn)">35 PASS / 9 FAIL / 24 UNSUP</div>
+      <div class="s">30 scrubbed cassettes &middot; REST ACL write diff</div>
+    </div>
+    <div class="stat">
+      <div class="k">Secret Safety</div>
+      <div class="v">0 Leaked Secrets</div>
+      <div class="s">Pre-write scrubber + CI gate over every cassette &amp; report</div>
+    </div>
+  </div>
+
+  <div class="install-box">
+    <div class="install-card">
+      <div class="label">Prebuilt Binary (cargo-binstall)</div>
+      <code>cargo binstall icegauge-cli</code>
+    </div>
+    <div class="install-card">
+      <div class="label">From Source (crates.io)</div>
+      <code>cargo install icegauge-cli --locked</code>
+    </div>
+    <div class="install-card">
+      <div class="label">Python &amp; DuckDB Subprocess Driver (PyPI)</div>
+      <code>pip install icegauge-pyiceberg</code>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <div class="tabs" role="tablist" aria-label="Compatibility Reports">
+      <button type="button" class="tab active" data-src="reports/databricks-uc-matrix.html" onclick="selectReport(this)">Databricks UC — Cloudflare R2</button>
+      <button type="button" class="tab" data-src="reports/databricks-uc-s3-matrix.html" onclick="selectReport(this)">Databricks UC — Workspace S3</button>
+      <button type="button" class="tab" data-src="reports/databricks-r2-vs-s3-diff.html" onclick="selectReport(this)">R2 vs S3 Diff</button>
+    </div>
+    <a id="standalone-link" class="btn" href="reports/databricks-uc-matrix.html" target="_blank" rel="noopener">Open Standalone View</a>
+  </div>
+
+  <div class="frame-shell">
+    <iframe id="report-frame" title="icegauge Compatibility Matrix" src="reports/databricks-uc-matrix.html" onload="syncFrameTheme()"></iframe>
+  </div>
+
+  <footer>
+    <span>Generated by <code>icegauge</code> (MIT License) &middot; Zero-spend deterministic replay via <code>icegauge replay</code>.</span>
+    <span>Not affiliated with or endorsed by Databricks.</span>
+  </footer>
+</div>
+
+<script>
+function selectReport(btn) {
+  const src = btn.dataset.src;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const frame = document.getElementById('report-frame');
+  if (frame) frame.src = src;
+  const link = document.getElementById('standalone-link');
+  if (link) link.href = src;
+}
+function syncFrameTheme() {
+  const frame = document.getElementById('report-frame');
+  const cur = document.documentElement.dataset.theme;
+  if (!frame || !cur) return;
+  try {
+    const fdoc = frame.contentDocument;
+    if (fdoc && fdoc.documentElement) {
+      fdoc.documentElement.dataset.theme = cur;
+      const fbtn = fdoc.getElementById('theme-toggle');
+      if (fbtn && fbtn.textContent !== 'Toggle Theme') {
+        fbtn.textContent = cur === 'dark' ? 'Light Mode' : 'Dark Mode';
+      }
+    }
+  } catch (_) {}
+}
+function togglePortalTheme() {
+  const root = document.documentElement;
+  const cur = root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  const btn = document.getElementById('portal-theme-toggle');
+  if (btn) btn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+  syncFrameTheme();
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const cur = document.documentElement.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const btn = document.getElementById('portal-theme-toggle');
+  if (btn) btn.textContent = cur === 'dark' ? 'Light Mode' : 'Dark Mode';
+});
+</script>
+</body>
+</html>

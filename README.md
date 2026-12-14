@@ -1,10 +1,15 @@
 # icegauge
 
 [![CI](https://github.com/david-engelmann/icegauge/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/icegauge/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/icegauge-cli.svg)](https://crates.io/crates/icegauge-cli)
+[![PyPI](https://img.shields.io/pypi/v/icegauge-pyiceberg.svg)](https://pypi.org/project/icegauge-pyiceberg/)
+[![Compatibility Portal](https://img.shields.io/badge/Matrix-GitHub%20Pages-0969da)](https://david-engelmann.github.io/icegauge/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![MSRV](https://img.shields.io/badge/Rust-1.95%2B-orange.svg)
 
-`icegauge` is an executable multi-engine conformance suite, compatibility matrix generator, and token-scrubbing VCR replay proxy for Apache Iceberg REST catalogs—built for engine maintainers, lakehouse platform engineers, and catalog authors testing `iceberg-rust`, Apache DataFusion, DuckDB, and PyIceberg against Databricks Unity Catalog (Managed Iceberg v3, External UC Views, ABAC, R2/S3 vending) and open-source catalogs like Apache Polaris and Lakekeeper.
+`icegauge` is an executable multi-engine conformance suite, compatibility matrix generator, regression diff tool, and token-scrubbing VCR replay proxy for Apache Iceberg REST catalogs—built for engine maintainers, lakehouse platform engineers, and catalog authors testing `iceberg-rust`, Apache DataFusion, DuckDB, and PyIceberg against Databricks Unity Catalog (Managed Iceberg v3, External UC Views, ABAC, R2/S3 vending), Apache Polaris, Lakekeeper, AWS S3 Tables, Nessie, and Apache Gravitino.
+
+Browse the live interactive matrix portal at **[david-engelmann.github.io/icegauge](https://david-engelmann.github.io/icegauge/)**.
 
 ```mermaid
 flowchart LR
@@ -19,34 +24,46 @@ flowchart LR
 - [`crates/icegauge-spec`](crates/icegauge-spec) — 17-check registry across 5 suites (`discovery`, `v2-core`, `v3-uc`, `views-credentials`, `concurrency-abac`), TOML profiles, shared secret scrubber (`scrub` / `verify_path_no_secrets`), and JSON/Markdown/self-contained HTML matrix renderers.
 - [`crates/icegauge-vcr`](crates/icegauge-vcr) — Transparent HTTP recording proxy (`record`) and deterministic offline replay server (`replay`) with automatic credential, JWT, pre-signed URL, email, and workspace hostname scrubbing.
 - [`crates/icegauge-engines`](crates/icegauge-engines) — Native Rust drivers (`iceberg-rust 0.11.0`, `datafusion 54.2.0` / `iceberg-datafusion 0.11.0`) plus subprocess adapters (`duckdb 2.0.1`, `pyiceberg 0.12.0`) in [`python/icegauge_pyiceberg/`](python/icegauge_pyiceberg/).
-- [`crates/icegauge-cli`](crates/icegauge-cli) — `icegauge` CLI (`preflight`, `run`, `record`, `replay`, `report`, `capture`, `verify-cassettes`, `verify-outputs`, `checks`).
+- [`crates/icegauge-cli`](crates/icegauge-cli) — `icegauge` CLI (`preflight`, `doctor`, `init`, `run`, `diff`, `record`, `replay`, `report`, `capture`, `verify-cassettes`, `verify-outputs`, `checks`).
+- [`docs/`](docs/) — Self-contained GitHub Pages compatibility portal & live R2/S3/Diff HTML reports.
 - [`cassettes/`](cassettes/) — Pre-scrubbed offline cassettes (`databricks-uc-v3`, `databricks-uc-v3-s3`, `synthetic-uc`) for `$0` replay and CI.
 
 ---
 
 ## Install & Quickstart (Offline Replay, $0 Cloud Spend)
 
-### 1. Build the CLI
+### 1. Install or Build the CLI
 
-Requires Rust `1.95+`:
+Install a prebuilt release binary with [`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall), compile from [crates.io](https://crates.io/crates/icegauge-cli), or build from source (Rust `1.95+`):
 
 ```bash
+# Prebuilt binary (Linux x86_64, macOS arm64/x86_64)
+cargo binstall icegauge-cli
+
+# Or from crates.io
+cargo install icegauge-cli --locked
+
+# Or from a local checkout
 cargo build --release --bin icegauge
-./target/release/icegauge --help
+./target/release/icegauge doctor
 ```
 
-### 2. Optional: Pin the Python & DuckDB Runtimes
+### 2. Optional: Python & DuckDB Runtimes
 
-Native Rust engines (`iceberg-rust` and `datafusion`) work out of the box. To enable `pyiceberg` (`pyarrow` FileIO) and `duckdb` (`iceberg` + `httpfs` extensions):
+Native Rust engines (`iceberg-rust` and `datafusion`) work with zero extra runtime dependencies. To enable `pyiceberg` (`pyarrow` FileIO) and `duckdb` (`iceberg` + `httpfs` extensions):
 
 ```bash
+pip install icegauge-pyiceberg
+# Or from a local checkout using the pinned lockfile:
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r python/icegauge_pyiceberg/requirements.lock
+
+# Install DuckDB Iceberg + HTTPFS extensions once:
 python3 -c "import duckdb; c = duckdb.connect(); c.execute('INSTALL iceberg; INSTALL httpfs;')"
 ```
 
-If `.venv` or DuckDB extensions are incomplete, `icegauge preflight` reports the exact missing package or extension and fix command.
+If `.venv` or DuckDB extensions are incomplete, `icegauge doctor` and `icegauge preflight` report the exact missing package or extension and fix command.
 
 ### 3. Replay Live-Captured Databricks Cassettes Locally
 
@@ -70,18 +87,24 @@ DATABRICKS_HOST=127.0.0.1:8181 DATABRICKS_TOKEN=offline-replay \
 
 ./target/release/icegauge report --input results.json --format markdown --out matrix.md
 ./target/release/icegauge report --input results.json --format html --out matrix.html
-./target/release/icegauge verify-outputs --path results.json --path matrix.md --path matrix.html
+./target/release/icegauge report --input results.json --format junit --out results.junit.xml
+./target/release/icegauge report --input results.json --format badge --out badge.svg
+./target/release/icegauge diff --baseline reports/databricks-uc-results.json --candidate results.json --format markdown --fail-on-regression
+./target/release/icegauge verify-outputs --path results.json --path matrix.md --path matrix.html --path results.junit.xml --path badge.svg
 ```
 
-Or replay the bundled synthetic fixtures (`profiles/synthetic-uc.toml` with `cassettes/synthetic-uc`).
+Or inspect replay hit/miss coverage via `GET http://127.0.0.1:8181/_icegauge/coverage` (or pass `--coverage-out coverage.json` to `icegauge replay`).
 
 ---
 
-## Run Without Databricks (Lakekeeper & Apache Polaris)
+## Run Without Databricks (Lakekeeper, Polaris, S3 Tables, Nessie, Gravitino)
 
-`icegauge` ships Docker Compose definitions and catalog profiles for open-source Iceberg REST catalogs:
+`icegauge` ships Docker Compose definitions and catalog profiles under [`profiles/`](profiles/) (`lakekeeper.toml`, `local-polaris.toml`, `aws-s3-tables.toml`, `nessie.toml`, `gravitino.toml`), or you can scaffold one with `icegauge init`:
 
 ```bash
+# Scaffold a profile template
+./target/release/icegauge init --template polaris --out my-polaris.toml
+
 # Lakekeeper
 docker compose up -d
 ./target/release/icegauge run --profile profiles/lakekeeper.toml --engines iceberg-rust,datafusion --format markdown
@@ -148,7 +171,7 @@ Captured live against Databricks Unity Catalog Iceberg REST across external Clou
 | `1` | Operational failure, failed `preflight` check, invalid profile/JSON, or leaked secret detected. |
 | `2` | Invalid CLI arguments (`clap`) or one or more executed checks reported `FAIL` with `--fail-on-error`. |
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development guidelines and [`CHANGELOG.md`](CHANGELOG.md) for release notes.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development & OIDC release guidelines, [`ROADMAP.md`](ROADMAP.md) for upcoming `v0.2.x`/`v0.3.0` milestones, and [`CHANGELOG.md`](CHANGELOG.md) for release notes.
 
 ---
 

@@ -517,11 +517,12 @@ fn collect_auditable_files(path: &Path, out: &mut Vec<std::path::PathBuf>) -> st
             }
             if p.is_dir() {
                 collect_auditable_files(&p, out)?;
-            } else if p
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|ext| matches!(ext, "json" | "md" | "html" | "txt" | "toml" | "log"))
-            {
+            } else if p.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
+                matches!(
+                    ext,
+                    "json" | "md" | "html" | "txt" | "toml" | "log" | "xml" | "svg"
+                )
+            }) {
                 out.push(p);
             }
         }

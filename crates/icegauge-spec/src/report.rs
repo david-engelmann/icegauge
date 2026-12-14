@@ -882,3 +882,152 @@ window.addEventListener('hashchange', openHashEvidence);
     let _ = writeln!(out, "</div></body></html>");
     out
 }
+
+/// Renders a scrubbed JUnit XML report (`<testsuites>`) grouped by engine for native CI test integration.
+pub fn render_junit_report(report: &ConformanceReport) -> String {
+    let clean = crate::scrub::scrub_report(report);
+    let mut out = String::new();
+    let _ = writeln!(out, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+
+    let mut total_tests = 0usize;
+    let mut total_failures = 0usize;
+    let mut total_skipped = 0usize;
+    for eng in &clean.engines {
+        let eng_outcomes: Vec<&CheckOutcome> = clean
+            .outcomes
+            .iter()
+            .filter(|o| o.engine == eng.engine)
+            .collect();
+        total_tests += eng_outcomes.len();
+        total_failures += eng_outcomes
+            .iter()
+            .filter(|o| o.status == CheckStatus::Fail)
+            .count();
+        total_skipped += eng_outcomes
+            .iter()
+            .filter(|o| matches!(o.status, CheckStatus::Unsupported | CheckStatus::Skipped))
+            .count();
+    }
+
+    let _ = writeln!(
+        out,
+        "<testsuites name=\"icegauge\" tests=\"{total_tests}\" failures=\"{total_failures}\" skipped=\"{total_skipped}\">"
+    );
+
+    for eng in &clean.engines {
+        let eng_outcomes: Vec<&CheckOutcome> = clean
+            .outcomes
+            .iter()
+            .filter(|o| o.engine == eng.engine)
+            .collect();
+        let failures = eng_outcomes
+            .iter()
+            .filter(|o| o.status == CheckStatus::Fail)
+            .count();
+        let skipped = eng_outcomes
+            .iter()
+            .filter(|o| matches!(o.status, CheckStatus::Unsupported | CheckStatus::Skipped))
+            .count();
+        let total_time_s: f64 = eng_outcomes.iter().map(|o| o.p50_ms / 1000.0).sum();
+
+        let _ = writeln!(
+            out,
+            "  <testsuite name=\"{}\" tests=\"{}\" failures=\"{failures}\" skipped=\"{skipped}\" time=\"{total_time_s:.3}\" timestamp=\"{}\">",
+            escape_html(&eng.engine),
+            eng_outcomes.len(),
+            escape_html(&clean.generated_at),
+        );
+        for o in eng_outcomes {
+            let secs = o.p50_ms / 1000.0;
+            let classname = format!("icegauge.{}.{}", clean.profile_name, o.suite.slug());
+            match o.status {
+                CheckStatus::Pass => {
+                    let _ = writeln!(
+                        out,
+                        "    <testcase classname=\"{}\" name=\"{}\" time=\"{secs:.4}\"/>",
+                        escape_html(&classname),
+                        escape_html(&o.check_id),
+                    );
+                }
+                CheckStatus::Fail => {
+                    let msg = o
+                        .stderr_excerpt
+                        .as_deref()
+                        .or(o.notes.as_deref())
+                        .unwrap_or("Conformance check failed");
+                    let body = o
+                        .error_model
+                        .as_ref()
+                        .and_then(|v| serde_json::to_string_pretty(v).ok())
+                        .unwrap_or_else(|| msg.to_string());
+                    let _ = writeln!(
+                        out,
+                        "    <testcase classname=\"{}\" name=\"{}\" time=\"{secs:.4}\">",
+                        escape_html(&classname),
+                        escape_html(&o.check_id),
+                    );
+                    let _ = writeln!(
+                        out,
+                        "      <failure message=\"{}\" type=\"ConformanceFailure\">{}</failure>",
+                        escape_html(&truncate_excerpt(msg, 200)),
+                        escape_html(&body),
+                    );
+                    let _ = writeln!(out, "    </testcase>");
+                }
+                CheckStatus::Unsupported | CheckStatus::Skipped => {
+                    let msg = o
+                        .stderr_excerpt
+                        .as_deref()
+                        .or(o.notes.as_deref())
+                        .unwrap_or("Unsupported or skipped");
+                    let _ = writeln!(
+                        out,
+                        "    <testcase classname=\"{}\" name=\"{}\" time=\"{secs:.4}\">",
+                        escape_html(&classname),
+                        escape_html(&o.check_id),
+                    );
+                    let _ = writeln!(
+                        out,
+                        "      <skipped message=\"{}\"/>",
+                        escape_html(&truncate_excerpt(msg, 200)),
+                    );
+                    let _ = writeln!(out, "    </testcase>");
+                }
+            }
+        }
+        let _ = writeln!(out, "  </testsuite>");
+    }
+
+    let _ = writeln!(out, "</testsuites>");
+    out
+}
+
+/// Renders a self-contained SVG status badge summarizing supported-check pass rate (`pass/(pass+fail)`).
+pub fn render_badge_svg(report: &ConformanceReport) -> String {
+    let clean = crate::scrub::scrub_report(report);
+    let pass: usize = clean.engines.iter().map(|e| e.pass).sum();
+    let fail: usize = clean.engines.iter().map(|e| e.fail).sum();
+    let unsup: usize = clean.engines.iter().map(|e| e.unsupported).sum();
+
+    let label = format!("icegauge ({})", clean.warehouse);
+    let value = if fail == 0 {
+        format!("{pass} pass / {unsup} unsup")
+    } else {
+        format!("{pass}/{} pass ({fail} fail)", pass + fail)
+    };
+    let color = if fail == 0 { "#1a7f37" } else { "#bf8700" };
+
+    let label_w = (label.len() as usize * 7 + 16).max(88);
+    let value_w = (value.len() as usize * 7 + 16).max(96);
+    let total_w = label_w + value_w;
+    let label_x = label_w / 2;
+    let value_x = label_w + value_w / 2;
+
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{total_w}\" height=\"20\" role=\"img\" aria-label=\"{}: {}\">\n  <linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient>\n  <clipPath id=\"r\"><rect width=\"{total_w}\" height=\"20\" rx=\"3\" fill=\"#fff\"/></clipPath>\n  <g clip-path=\"url(#r)\">\n    <rect width=\"{label_w}\" height=\"20\" fill=\"#555\"/>\n    <rect x=\"{label_w}\" width=\"{value_w}\" height=\"20\" fill=\"{color}\"/>\n    <rect width=\"{total_w}\" height=\"20\" fill=\"url(#s)\"/>\n  </g>\n  <g fill=\"#fff\" text-anchor=\"middle\" font-family=\"Verdana,Geneva,DejaVu Sans,sans-serif\" font-size=\"11\">\n    <text x=\"{label_x}\" y=\"14\">{}</text>\n    <text x=\"{value_x}\" y=\"14\">{}</text>\n  </g>\n</svg>\n",
+        escape_html(&label),
+        escape_html(&value),
+        escape_html(&label),
+        escape_html(&value),
+    )
+}
