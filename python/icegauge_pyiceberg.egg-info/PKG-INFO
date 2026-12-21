@@ -1,10 +1,11 @@
 Metadata-Version: 2.4
 Name: icegauge-pyiceberg
-Version: 0.2.0
+Version: 0.2.2
 Summary: PyIceberg and DuckDB subprocess conformance driver for icegauge
 Author: David Engelmann
 License: MIT
 Project-URL: Homepage, https://github.com/david-engelmann/icegauge
+Project-URL: Portal, https://david-engelmann.github.io/icegauge/
 Project-URL: Repository, https://github.com/david-engelmann/icegauge
 Project-URL: Issues, https://github.com/david-engelmann/icegauge/issues
 Keywords: iceberg,pyiceberg,duckdb,databricks,conformance

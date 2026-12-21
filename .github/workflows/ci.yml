@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -17,7 +21,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -35,7 +39,7 @@ jobs:
     name: MSRV Check (1.95)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.95.0
       - uses: Swatinem/rust-cache@v2
       - name: Check workspace against MSRV 1.95
@@ -45,14 +49,14 @@ jobs:
     name: Supply Chain (cargo-deny)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: EmbarkStudios/cargo-deny-action@v2
 
   fixtures-and-python:
     name: Secret Scan, Cassettes & Python Runner
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Verify all committed cassettes have zero leaked secrets
@@ -65,10 +69,14 @@ jobs:
           cargo run -p icegauge-cli -- verify-outputs \
             --path cassettes \
             --path reports \
+            --path docs \
+            --path profiles \
             --path README.md \
             --path COMPATIBILITY.md \
             --path SECURITY.md \
-            --path CHANGELOG.md
+            --path CHANGELOG.md \
+            --path ROADMAP.md \
+            --path CODE_OF_CONDUCT.md
       - name: Syntax check, test & package Python subprocess runner
         run: |
           python3 -m py_compile python/icegauge_pyiceberg/runner.py

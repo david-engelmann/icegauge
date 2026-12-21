@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>icegauge — Multi-Engine Iceberg REST Conformance Portal</title>
+<meta name="description" content="Executable multi-engine Apache Iceberg REST conformance suite, compatibility matrix generator, regression diff tool, and token-scrubbing VCR replay proxy for iceberg-rust, DataFusion, DuckDB, and PyIceberg.">
+<meta property="og:title" content="icegauge — Multi-Engine Iceberg REST Conformance Portal">
+<meta property="og:description" content="Compare iceberg-rust, Apache DataFusion, DuckDB, and PyIceberg across live-captured, token-scrubbed Iceberg REST catalog fixtures.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://david-engelmann.github.io/icegauge/">
+<meta property="og:image" content="https://david-engelmann.github.io/icegauge/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cpath d='M8 22a9 9 0 1 1 16 0' fill='none' stroke='%2358a6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16 17l5-5' stroke='%233fb950' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='17' r='2.2' fill='%23e6edf3'/%3E%3C/svg%3E">
 <style>
 :root {
   --bg: #ffffff; --surface: #f6f8fa; --surface-alt: #eef2f6; --border: #d0d7de;
@@ -38,7 +46,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 .stat .s { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
 .install-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
 .install-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem; }
-.install-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 0.3rem; }
+.install-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.3rem; }
+.install-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+.copy-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 0.14rem 0.5rem; font-size: 0.72rem; font-weight: 500; cursor: pointer; line-height: 1.4; }
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { border-color: var(--pass); color: var(--pass); }
 .install-card code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; word-break: break-all; }
 .tabs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
@@ -90,15 +102,24 @@ footer { margin-top: 1.25rem; font-size: 0.82rem; color: var(--muted); display: 
 
   <div class="install-box">
     <div class="install-card">
-      <div class="label">Prebuilt Binary (cargo-binstall)</div>
+      <div class="install-card-head">
+        <div class="label">Prebuilt Binary (cargo-binstall)</div>
+        <button type="button" class="copy-btn" onclick="copyInstall(this, 'cargo binstall icegauge-cli')">Copy</button>
+      </div>
       <code>cargo binstall icegauge-cli</code>
     </div>
     <div class="install-card">
-      <div class="label">From Source (crates.io)</div>
+      <div class="install-card-head">
+        <div class="label">From Source (crates.io)</div>
+        <button type="button" class="copy-btn" onclick="copyInstall(this, 'cargo install icegauge-cli --locked')">Copy</button>
+      </div>
       <code>cargo install icegauge-cli --locked</code>
     </div>
     <div class="install-card">
-      <div class="label">Python &amp; DuckDB Subprocess Driver (PyPI)</div>
+      <div class="install-card-head">
+        <div class="label">Python &amp; DuckDB Subprocess Driver (PyPI)</div>
+        <button type="button" class="copy-btn" onclick="copyInstall(this, 'pip install icegauge-pyiceberg')">Copy</button>
+      </div>
       <code>pip install icegauge-pyiceberg</code>
     </div>
   </div>
@@ -155,6 +176,34 @@ function togglePortalTheme() {
   const btn = document.getElementById('portal-theme-toggle');
   if (btn) btn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
   syncFrameTheme();
+}
+function copyInstall(btn, text) {
+  const done = () => {
+    const prev = btn.dataset.label || 'Copy';
+    btn.dataset.label = prev;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => {
+      fallbackCopy(text);
+      done();
+    });
+  } else {
+    fallbackCopy(text);
+    done();
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (_) {}
+  document.body.removeChild(ta);
 }
 window.addEventListener('DOMContentLoaded', () => {
   const cur = document.documentElement.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

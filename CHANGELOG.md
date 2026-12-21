@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-21
+
+### Changed
+- Published `homepage` (`https://david-engelmann.github.io/icegauge/`) across all four workspace crates on `crates.io` and added `Portal` URL to `icegauge-pyiceberg` on PyPI.
+- Upgraded `toml` to `1.x` and updated patch dependencies (`tokio`, `tracing`, `tracing-subscriber`).
+- Upgraded GitHub Actions workflows to Node 24 native versions (`actions/checkout@v7`, `actions/setup-python@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`), added CI concurrency cancellation, and expanded CI `verify-outputs` scanning to cover `docs/`, `profiles/`, `ROADMAP.md`, and `CODE_OF_CONDUCT.md`.
+- Configured `release.yml` to auto-publish tagged GitHub Releases (`draft: false`) for seamless `cargo-binstall` support and replaced the hard-coded `icegauge-release/0.1.0` User-Agent with `icegauge-release/${VERSION}`.
+
+### Added
+- Enhanced the GitHub Pages portal (`docs/index.html`) with Open Graph / Twitter social metadata, custom `social-preview.png` banner, inline SVG favicon, and one-click install command copy buttons.
+- Added GitHub community health files (`CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`) reaching `100%` community profile health, plus grouped `.github/dependabot.yml` configuration ignoring pinned `datafusion` semver-major and `dtolnay/rust-toolchain` MSRV updates.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed

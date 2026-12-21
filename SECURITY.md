@@ -28,4 +28,4 @@ Every artifact emitted by `icegauge` passes through a shared, single-source-of-t
 
 - `icegauge run`, `icegauge report`, and `icegauge capture` run `scrub_report` and verify `assert_no_secrets` **before** writing any JSON, Markdown, or HTML file to disk.
 - `icegauge verify-cassettes --cassettes <dir>` validates cassette JSON schemas and fails non-zero on any secret pattern match.
-- `icegauge verify-outputs --path <dir-or-file>` recursively audits committed and generated artifacts (`.json`, `.md`, `.html`, `.txt`, `.toml`, `.log`) for leaked secrets and runs in CI on `cassettes/` and `reports/`.
+- `icegauge verify-outputs --path <dir-or-file>` recursively audits committed and generated artifacts (`.json`, `.md`, `.html`, `.txt`, `.toml`, `.log`, `.xml`, `.svg`) for leaked secrets and runs in CI on `cassettes/`, `reports/`, `docs/`, and `profiles/`.

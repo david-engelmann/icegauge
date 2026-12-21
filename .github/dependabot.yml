@@ -4,11 +4,33 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      cargo-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # iceberg-datafusion 0.11.0 pins DataFusion 54.x; bump together when upstream upgrades
+      - dependency-name: "datafusion"
+        update-types:
+          - "version-update:semver-major"
   - package-ecosystem: "pip"
     directory: "/python"
     schedule:
       interval: "weekly"
+    groups:
+      pip-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    ignore:
+      # Intentional MSRV 1.95.0 pin tested in ci.yml
+      - dependency-name: "dtolnay/rust-toolchain"

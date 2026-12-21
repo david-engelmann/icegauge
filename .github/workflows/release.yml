@@ -29,7 +29,7 @@ jobs:
             archive: icegauge-${{ github.ref_name }}-x86_64-apple-darwin.tar.gz
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -47,7 +47,7 @@ jobs:
           else
             (cd dist && shasum -a 256 "${{ matrix.archive }}" > "${{ matrix.archive }}.sha256")
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.archive }}
           path: dist/${{ matrix.archive }}*
@@ -59,7 +59,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
@@ -80,8 +80,8 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build Python sdist and wheel
@@ -103,7 +103,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Authenticate with crates.io (OIDC)
@@ -115,7 +115,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           for crate in icegauge-spec icegauge-vcr icegauge-engines icegauge-cli; do
-            if curl -sfA "icegauge-release/0.1.0" "https://crates.io/api/v1/crates/${crate}/${VERSION}" >/dev/null; then
+            if curl -sfA "icegauge-release/${VERSION}" "https://crates.io/api/v1/crates/${crate}/${VERSION}" >/dev/null; then
               echo "${crate} ${VERSION} is already published on crates.io; skipping."
               continue
             fi
