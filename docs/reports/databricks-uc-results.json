@@ -1,0 +1,1200 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T20:00:26.015826+00:00",
+  "profile_name": "unity-catalog",
+  "catalog_uri": "https://catalog.example.test/api/2.1/unity-catalog/iceberg-rest",
+  "warehouse": "icegauge_r2",
+  "namespace": "icegauge_tck",
+  "engines": [
+    {
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "available": true,
+      "pass": 12,
+      "fail": 1,
+      "unsupported": 4,
+      "skipped": 0,
+      "p50_ms": 268.84,
+      "p95_ms": 11746.92
+    },
+    {
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "available": true,
+      "pass": 12,
+      "fail": 1,
+      "unsupported": 4,
+      "skipped": 0,
+      "p50_ms": 193.32,
+      "p95_ms": 11357.31
+    },
+    {
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "available": true,
+      "pass": 9,
+      "fail": 0,
+      "unsupported": 8,
+      "skipped": 0,
+      "p50_ms": 153.44,
+      "p95_ms": 314.12
+    },
+    {
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "available": true,
+      "pass": 8,
+      "fail": 1,
+      "unsupported": 8,
+      "skipped": 0,
+      "p50_ms": 201.65,
+      "p95_ms": 11759.48
+    }
+  ],
+  "outcomes": [
+    {
+      "check_id": "disc.config",
+      "suite": "Discovery",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 416.11,
+      "p95_ms": 416.11,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "RestCatalogBuilder::load succeeded"
+    },
+    {
+      "check_id": "disc.oauth_token",
+      "suite": "Discovery",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Unsupported",
+      "p50_ms": 130.53,
+      "p95_ms": 130.53,
+      "http_status": 404,
+      "error_model": {
+        "error": {
+          "code": 404,
+          "message": "{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RequestInfo\",\"request_id\":\"5975301d-3c17-4e4e-80b3-91ace36af6ba\",\"serving_data\":\"\"}],\"error_code\":\"ENDPOINT_NOT_FOUND\",\"message\":\"No API found for 'POST /unity-catalog/iceberg-rest/v1/oauth/tokens'\"}",
+          "type": "HttpError"
+        }
+      },
+      "stderr_excerpt": "Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — see https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)",
+      "notes": "Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported",
+      "evidence": {
+        "request": "POST /v1/oauth/tokens",
+        "response_excerpt": "Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported"
+      }
+    },
+    {
+      "check_id": "disc.list_namespaces",
+      "suite": "Discovery",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 397.01,
+      "p95_ms": 397.01,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "listed 3 namespace(s), loaded `icegauge_tck`"
+    },
+    {
+      "check_id": "v2.create_table",
+      "suite": "V2Core",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 4776.58,
+      "p95_ms": 4776.58,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "created and verified format-v2 scratch table orders_v2_tck",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables (orders_v2_tck)",
+        "response_excerpt": "Created FormatVersion::V2 scratch table orders_v2_tck"
+      }
+    },
+    {
+      "check_id": "v2.load_table",
+      "suite": "V2Core",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 421.65,
+      "p95_ms": 421.65,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "verified FormatVersion::V2 metadata"
+    },
+    {
+      "check_id": "v2.schema_evolution",
+      "suite": "V2Core",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 11746.92,
+      "p95_ms": 11746.92,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "committed add-schema with column `currency`",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2_tck (add-schema)",
+        "response_excerpt": "Committed add-schema column `currency`"
+      }
+    },
+    {
+      "check_id": "v2.snapshot_history",
+      "suite": "V2Core",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 167.63,
+      "p95_ms": 167.63,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "verified 2 snapshots, current-snapshot-id=671442672318935851"
+    },
+    {
+      "check_id": "v3.metadata_parse",
+      "suite": "V3UnityCatalog",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 202.7,
+      "p95_ms": 202.7,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "deserialized FormatVersion::V3 UC_MANAGED_ICEBERG metadata"
+    },
+    {
+      "check_id": "v3.deletion_vectors",
+      "suite": "V3UnityCatalog",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 174.25,
+      "p95_ms": 174.25,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "parsed v3 snapshot deletion-vector summary metrics (added-dvs/removed-dvs)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/events_v3_managed",
+        "response_excerpt": "parsed v3 snapshot deletion-vector summary metrics (added-dvs/removed-dvs)"
+      }
+    },
+    {
+      "check_id": "v3.row_lineage",
+      "suite": "V3UnityCatalog",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 182.29,
+      "p95_ms": 182.29,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "next-row-id=5, first-row-id=3, added-rows=2"
+    },
+    {
+      "check_id": "v3.variant_type",
+      "suite": "V3UnityCatalog",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 165.16,
+      "p95_ms": 165.16,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "resolved Type::Variant and Arrow VariantExtensionType"
+    },
+    {
+      "check_id": "v3.partition_to_liquid_clustering",
+      "suite": "V3UnityCatalog",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Fail",
+      "p50_ms": 5143.07,
+      "p95_ms": 5143.07,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "reloaded table did not show unpartitioned liquid clustering translation",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables (clustered_v3)",
+        "response_excerpt": "reloaded table did not show unpartitioned liquid clustering translation"
+      }
+    },
+    {
+      "check_id": "views.list_and_load",
+      "suite": "ViewsAndCredentials",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Unsupported",
+      "p50_ms": 268.84,
+      "p95_ms": 268.84,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "iceberg-catalog-rest 0.11.0 lacks ViewCatalog support (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)",
+      "notes": "Catalog advertises External UC Views, but driver lacks ViewCatalog API (apache/iceberg-rust#490)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views/active_orders_view",
+        "response_excerpt": "iceberg-catalog-rest 0.11.0 lacks ViewCatalog support (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)"
+      }
+    },
+    {
+      "check_id": "views.dialect_resolution",
+      "suite": "ViewsAndCredentials",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Unsupported",
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "iceberg-rust 0.11.0 is a catalog/table library without a SQL dialect planner (https://github.com/apache/iceberg-rust)",
+      "notes": "SQL dialect resolution requires a query engine (out of scope for iceberg-rust core)",
+      "evidence": {
+        "request": "N/A (library capability check)",
+        "response_excerpt": "No SQL parser/planner in iceberg crate"
+      }
+    },
+    {
+      "check_id": "cred.vended_credentials",
+      "suite": "ViewsAndCredentials",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Unsupported",
+      "p50_ms": 542.58,
+      "p95_ms": 542.58,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here, whereas UC temporary-table-credentials API handles non-S3 locations)",
+      "notes": "Catalog returned zero vended credentials for `r2://` storage",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]",
+        "response_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here, whereas UC temporary-table-credentials API handles non-S3 locations)"
+      }
+    },
+    {
+      "check_id": "conc.optimistic_conflict",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 150.03,
+      "p95_ms": 150.03,
+      "http_status": 409,
+      "error_model": {
+        "error": {
+          "code": 409,
+          "message": "Requirement failed: branch main has changed: expected id 999999 != 671442672318935851 (request_id: cedb03c0-07b6-4ff8-af3c-b84c7c287259)",
+          "type": "CommitFailedException"
+        }
+      },
+      "stderr_excerpt": null,
+      "notes": "catalog enforced optimistic concurrency and surfaced 409 CommitFailedException",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2",
+        "response_excerpt": "catalog enforced optimistic concurrency and surfaced 409 CommitFailedException"
+      }
+    },
+    {
+      "check_id": "abac.row_filter_column_mask",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "iceberg-rust",
+      "engine_version": "0.11.0",
+      "status": "Pass",
+      "p50_ms": 421.06,
+      "p95_ms": 421.06,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/abac_customers",
+        "response_excerpt": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)"
+      }
+    },
+    {
+      "check_id": "disc.config",
+      "suite": "Discovery",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 624.98,
+      "p95_ms": 624.98,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "registered IcebergCatalogProvider in DataFusion SessionContext"
+    },
+    {
+      "check_id": "disc.oauth_token",
+      "suite": "Discovery",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Unsupported",
+      "p50_ms": 123.88,
+      "p95_ms": 123.88,
+      "http_status": 404,
+      "error_model": {
+        "error": {
+          "code": 404,
+          "message": "{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RequestInfo\",\"request_id\":\"f291b872-6f7e-4ed2-9f54-4ebac2296431\",\"serving_data\":\"\"}],\"error_code\":\"ENDPOINT_NOT_FOUND\",\"message\":\"No API found for 'POST /unity-catalog/iceberg-rest/v1/oauth/tokens'\"}",
+          "type": "HttpError"
+        }
+      },
+      "stderr_excerpt": "Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — see https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)",
+      "notes": "Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported",
+      "evidence": {
+        "request": "POST /v1/oauth/tokens",
+        "response_excerpt": "Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported"
+      }
+    },
+    {
+      "check_id": "disc.list_namespaces",
+      "suite": "Discovery",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 0.05,
+      "p95_ms": 0.05,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DataFusion CatalogProvider resolved schema `icegauge_tck`"
+    },
+    {
+      "check_id": "v2.create_table",
+      "suite": "V2Core",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 4451.15,
+      "p95_ms": 4451.15,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "created orders_v2_tck and bound IcebergStaticTableProvider",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables (orders_v2_tck)",
+        "response_excerpt": "Created orders_v2_tck and bound DataFusion table provider"
+      }
+    },
+    {
+      "check_id": "v2.load_table",
+      "suite": "V2Core",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 376.14,
+      "p95_ms": 376.14,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DataFusion IcebergCatalogProvider planned SELECT on orders_v2"
+    },
+    {
+      "check_id": "v2.schema_evolution",
+      "suite": "V2Core",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 11357.31,
+      "p95_ms": 11357.31,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "committed schema evolution for orders_v2_tck (`currency`)",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2_tck (add-schema)",
+        "response_excerpt": "Committed add-schema column `currency`"
+      }
+    },
+    {
+      "check_id": "v2.snapshot_history",
+      "suite": "V2Core",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 193.32,
+      "p95_ms": 193.32,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DataFusion queried Iceberg metadata table orders_v2$snapshots"
+    },
+    {
+      "check_id": "v3.metadata_parse",
+      "suite": "V3UnityCatalog",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 0.63,
+      "p95_ms": 0.63,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DataFusion planned SELECT against format-v3 table events_v3_managed"
+    },
+    {
+      "check_id": "v3.deletion_vectors",
+      "suite": "V3UnityCatalog",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 189.49,
+      "p95_ms": 189.49,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "planned query on DV-enabled v3 table (iceberg-datafusion 0.11)"
+    },
+    {
+      "check_id": "v3.row_lineage",
+      "suite": "V3UnityCatalog",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 181.85,
+      "p95_ms": 181.85,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "v3 row lineage metadata validated alongside DataFusion table provider"
+    },
+    {
+      "check_id": "v3.variant_type",
+      "suite": "V3UnityCatalog",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 4.62,
+      "p95_ms": 4.62,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DataFusion planned VARIANT column projection via VariantExtensionType"
+    },
+    {
+      "check_id": "v3.partition_to_liquid_clustering",
+      "suite": "V3UnityCatalog",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Fail",
+      "p50_ms": 5059.7,
+      "p95_ms": 5059.7,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "clustered_v3 reload did not show liquid clustering properties"
+    },
+    {
+      "check_id": "views.list_and_load",
+      "suite": "ViewsAndCredentials",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Unsupported",
+      "p50_ms": 280.44,
+      "p95_ms": 280.44,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "iceberg-datafusion 0.11.0 does not register Iceberg REST views (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)",
+      "notes": "Catalog advertises External UC Views, but driver lacks ViewCatalog API (apache/iceberg-rust#490)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views/active_orders_view",
+        "response_excerpt": "iceberg-datafusion 0.11.0 does not register Iceberg REST views (raw REST endpoint returned HTTP 200; upstream: https://github.com/apache/iceberg-rust/issues/490)"
+      }
+    },
+    {
+      "check_id": "views.dialect_resolution",
+      "suite": "ViewsAndCredentials",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Unsupported",
+      "p50_ms": 154.4,
+      "p95_ms": 154.4,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "iceberg-datafusion 54.2.0 (iceberg-datafusion 0.11.0) parsed `spark` SQL AST, but catalog-qualified view planning failed (upstream: https://github.com/apache/iceberg-rust/issues/490): Error during planning: table 'icegauge_r2.icegauge_tck.orders_v2' not found",
+      "notes": "Spark/UC view SQL requires catalog-qualified view resolution not yet in iceberg-datafusion (apache/iceberg-rust#490)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views/active_orders_view",
+        "response_excerpt": "iceberg-datafusion 54.2.0 (iceberg-datafusion 0.11.0) parsed `spark` SQL AST, but catalog-qualified view planning failed (upstream: https://github.com/apache/iceberg-rust/issues/490): Error during planning: table 'icegauge_r2.icegauge_tck.orders_v2' not found"
+      }
+    },
+    {
+      "check_id": "cred.vended_credentials",
+      "suite": "ViewsAndCredentials",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Unsupported",
+      "p50_ms": 502.05,
+      "p95_ms": 502.05,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here, whereas UC temporary-table-credentials API handles non-S3 locations)",
+      "notes": "Catalog returned zero vended credentials for `r2://` storage",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]",
+        "response_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here, whereas UC temporary-table-credentials API handles non-S3 locations)"
+      }
+    },
+    {
+      "check_id": "conc.optimistic_conflict",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 151.0,
+      "p95_ms": 151.0,
+      "http_status": 409,
+      "error_model": {
+        "error": {
+          "code": 409,
+          "message": "Requirement failed: branch main has changed: expected id 999999 != 671442672318935851 (request_id: 55e1a35c-c2f4-4124-913d-a52705a5063e)",
+          "type": "CommitFailedException"
+        }
+      },
+      "stderr_excerpt": null,
+      "notes": "catalog enforced optimistic concurrency and surfaced 409 CommitFailedException",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2",
+        "response_excerpt": "catalog enforced optimistic concurrency and surfaced 409 CommitFailedException"
+      }
+    },
+    {
+      "check_id": "abac.row_filter_column_mask",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "datafusion",
+      "engine_version": "54.2.0 (iceberg-datafusion 0.11.0)",
+      "status": "Pass",
+      "p50_ms": 403.84,
+      "p95_ms": 403.84,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/abac_customers",
+        "response_excerpt": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)"
+      }
+    },
+    {
+      "check_id": "disc.config",
+      "suite": "Discovery",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 207.85,
+      "p95_ms": 207.85,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "GET /v1/config?warehouse=icegauge_r2 HTTP 200 (attached iccat)",
+      "evidence": {
+        "request": "GET /v1/config?warehouse=icegauge_r2",
+        "response_excerpt": "GET /v1/config?warehouse=icegauge_r2 HTTP 200 (attached iccat)"
+      }
+    },
+    {
+      "check_id": "disc.oauth_token",
+      "suite": "Discovery",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 131.27,
+      "p95_ms": 131.27,
+      "http_status": 404,
+      "error_model": {
+        "details": [
+          {
+            "@type": "type.googleapis.com/google.rpc.RequestInfo",
+            "request_id": "e5cdc272-3683-4aa8-b31e-e760fbde3e1f",
+            "serving_data": ""
+          }
+        ],
+        "error_code": "ENDPOINT_NOT_FOUND",
+        "message": "No API found for 'POST /unity-catalog/iceberg-rest/v1/oauth/tokens'"
+      },
+      "stderr_excerpt": "Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)",
+      "notes": "Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported",
+      "evidence": {
+        "request": "POST /v1/oauth/tokens",
+        "response_excerpt": "Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)"
+      }
+    },
+    {
+      "check_id": "disc.list_namespaces",
+      "suite": "Discovery",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 188.82,
+      "p95_ms": 188.82,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DuckDB 2.0.1 duckdb-iceberg resolved namespace `icegauge_tck`",
+      "evidence": {
+        "request": "SELECT DISTINCT schema_name FROM duckdb_schemas() WHERE database_name = 'iccat'",
+        "response_excerpt": "DuckDB 2.0.1 duckdb-iceberg resolved namespace `icegauge_tck`"
+      }
+    },
+    {
+      "check_id": "v2.create_table",
+      "suite": "V2Core",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 0.01,
+      "p95_ms": 0.01,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "duckdb 2.0.1 duckdb-iceberg REST DDL write support unimplemented for external create (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)",
+      "notes": "Unsupported in duckdb 2.0.1",
+      "evidence": {
+        "request": "duckdb v2.create_table",
+        "response_excerpt": "duckdb 2.0.1 duckdb-iceberg REST DDL write support unimplemented for external create (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)"
+      }
+    },
+    {
+      "check_id": "v2.load_table",
+      "suite": "V2Core",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 179.73,
+      "p95_ms": 179.73,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DuckDB 2.0.1 loaded v2 table schema (4 columns)",
+      "evidence": {
+        "request": "DESCRIBE iccat.icegauge_tck.orders_v2",
+        "response_excerpt": "DuckDB 2.0.1 loaded v2 table schema (4 columns)"
+      }
+    },
+    {
+      "check_id": "v2.schema_evolution",
+      "suite": "V2Core",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 0.01,
+      "p95_ms": 0.01,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "duckdb 2.0.1 duckdb-iceberg does not support ALTER TABLE schema evolution over REST (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)",
+      "notes": "Unsupported in duckdb 2.0.1",
+      "evidence": {
+        "request": "duckdb v2.schema_evolution",
+        "response_excerpt": "duckdb 2.0.1 duckdb-iceberg does not support ALTER TABLE schema evolution over REST (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)"
+      }
+    },
+    {
+      "check_id": "v2.snapshot_history",
+      "suite": "V2Core",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 153.44,
+      "p95_ms": 153.44,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DuckDB 2.0.1 iceberg_snapshots() read 2 snapshots",
+      "evidence": {
+        "request": "SELECT * FROM iceberg_snapshots(iccat.icegauge_tck.orders_v2)",
+        "response_excerpt": "DuckDB 2.0.1 iceberg_snapshots() read 2 snapshots"
+      }
+    },
+    {
+      "check_id": "v3.metadata_parse",
+      "suite": "V3UnityCatalog",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 174.32,
+      "p95_ms": 174.32,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DuckDB 2.0.1 parsed format-v3 table schema (3 columns)",
+      "evidence": {
+        "request": "DESCRIBE iccat.icegauge_tck.events_v3_managed",
+        "response_excerpt": "DuckDB 2.0.1 parsed format-v3 table schema (3 columns)"
+      }
+    },
+    {
+      "check_id": "v3.deletion_vectors",
+      "suite": "V3UnityCatalog",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 294.43,
+      "p95_ms": 294.43,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DuckDB 2.0.1 loaded v3 DV-enabled table snapshots (3 snapshots)",
+      "evidence": {
+        "request": "SELECT * FROM iceberg_snapshots(iccat.icegauge_tck.events_v3_managed)",
+        "response_excerpt": "DuckDB 2.0.1 loaded v3 DV-enabled table snapshots (3 snapshots)"
+      }
+    },
+    {
+      "check_id": "v3.row_lineage",
+      "suite": "V3UnityCatalog",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 0.01,
+      "p95_ms": 0.01,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "duckdb 2.0.1 does not expose Iceberg v3 row-lineage metadata columns (https://duckdb.org/docs/stable/core_extensions/iceberg/overview)",
+      "notes": "Unsupported in duckdb 2.0.1",
+      "evidence": {
+        "request": "duckdb v3.row_lineage",
+        "response_excerpt": "duckdb 2.0.1 does not expose Iceberg v3 row-lineage metadata columns (https://duckdb.org/docs/stable/core_extensions/iceberg/overview)"
+      }
+    },
+    {
+      "check_id": "v3.variant_type",
+      "suite": "V3UnityCatalog",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 137.83,
+      "p95_ms": 137.83,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "DuckDB 2.0.1 resolved Iceberg v3 VARIANT column natively",
+      "evidence": {
+        "request": "DESCRIBE iccat.icegauge_tck.events_v3_managed",
+        "response_excerpt": "DuckDB 2.0.1 resolved Iceberg v3 VARIANT column natively"
+      }
+    },
+    {
+      "check_id": "v3.partition_to_liquid_clustering",
+      "suite": "V3UnityCatalog",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 0.01,
+      "p95_ms": 0.01,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "duckdb 2.0.1 does not support Iceberg REST partitioned CREATE TABLE or liquid clustering (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)",
+      "notes": "Unsupported in duckdb 2.0.1",
+      "evidence": {
+        "request": "duckdb v3.partition_to_liquid_clustering",
+        "response_excerpt": "duckdb 2.0.1 does not support Iceberg REST partitioned CREATE TABLE or liquid clustering (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)"
+      }
+    },
+    {
+      "check_id": "views.list_and_load",
+      "suite": "ViewsAndCredentials",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 148.98,
+      "p95_ms": 148.98,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "duckdb 2.0.1 duckdb-iceberg does not register Iceberg REST views (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)",
+      "notes": "Catalog returned HTTP 200, but duckdb 2.0.1 lacks Iceberg REST View support",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views",
+        "response_excerpt": "duckdb 2.0.1 duckdb-iceberg does not register Iceberg REST views (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs)"
+      }
+    },
+    {
+      "check_id": "views.dialect_resolution",
+      "suite": "ViewsAndCredentials",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 156.76,
+      "p95_ms": 156.76,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "DuckDB 2.0.1 SQL resolution failed (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs): Catalog Error: Table with name \"icegauge_r2.icegauge_tck.orders_v2\" does not exist because schema \"icegauge_r2.icegauge_tck\" does not exist.\n\nLINE 2: FROM icega",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views/active_orders_view",
+        "response_excerpt": "DuckDB 2.0.1 SQL resolution failed (https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs): Catalog Error: Table with name \"icegauge_r2.icegauge_tck.orders_v2\" does not exist because schema \"icegauge_r2.icegauge_tck\" does not exist.\n\nLINE 2: FROM icega"
+      }
+    },
+    {
+      "check_id": "cred.vended_credentials",
+      "suite": "ViewsAndCredentials",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Unsupported",
+      "p50_ms": 314.12,
+      "p95_ms": 314.12,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here)",
+      "notes": "Catalog returned zero vended credentials for `r2://` storage",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]",
+        "response_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here)"
+      }
+    },
+    {
+      "check_id": "conc.optimistic_conflict",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 129.6,
+      "p95_ms": 129.6,
+      "http_status": 409,
+      "error_model": {
+        "error": {
+          "code": 409,
+          "message": "Requirement failed: branch main has changed: expected id 999999 != 671442672318935851 (request_id: d97d15c8-81d5-415b-a611-5ed889c2efcb)",
+          "type": "CommitFailedException"
+        }
+      },
+      "stderr_excerpt": null,
+      "notes": "catalog enforced optimistic concurrency (409 CommitFailedException)",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2",
+        "response_excerpt": "catalog enforced optimistic concurrency (409 CommitFailedException)"
+      }
+    },
+    {
+      "check_id": "abac.row_filter_column_mask",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "duckdb",
+      "engine_version": "2.0.1",
+      "status": "Pass",
+      "p50_ms": 177.35,
+      "p95_ms": 177.35,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/abac_customers",
+        "response_excerpt": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)"
+      }
+    },
+    {
+      "check_id": "disc.config",
+      "suite": "Discovery",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 147.91,
+      "p95_ms": 147.91,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "GET /v1/config?warehouse=icegauge_r2 HTTP 200",
+      "evidence": {
+        "request": "GET /v1/config?warehouse=icegauge_r2",
+        "response_excerpt": "GET /v1/config?warehouse=icegauge_r2 HTTP 200"
+      }
+    },
+    {
+      "check_id": "disc.oauth_token",
+      "suite": "Discovery",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 113.29,
+      "p95_ms": 113.29,
+      "http_status": 404,
+      "error_model": {
+        "details": [
+          {
+            "@type": "type.googleapis.com/google.rpc.RequestInfo",
+            "request_id": "632eef6a-a386-4e0c-9f0e-ef0c6732c6e6",
+            "serving_data": ""
+          }
+        ],
+        "error_code": "ENDPOINT_NOT_FOUND",
+        "message": "No API found for 'POST /unity-catalog/iceberg-rest/v1/oauth/tokens'"
+      },
+      "stderr_excerpt": "Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)",
+      "notes": "Provider gap: deprecated Iceberg REST POST /v1/oauth/tokens unsupported",
+      "evidence": {
+        "request": "POST /v1/oauth/tokens",
+        "response_excerpt": "Provider does not implement deprecated Iceberg REST POST /v1/oauth/tokens (HTTP 404; Databricks Unity Catalog uses /oidc/v1/token, PAT, or OAuth M2M — https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)"
+      }
+    },
+    {
+      "check_id": "disc.list_namespaces",
+      "suite": "Discovery",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 129.43,
+      "p95_ms": 129.43,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "listed 3 namespace(s) via pyiceberg",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces",
+        "response_excerpt": "listed 3 namespace(s) via pyiceberg"
+      }
+    },
+    {
+      "check_id": "v2.create_table",
+      "suite": "V2Core",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 5741.93,
+      "p95_ms": 5741.93,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "created orders_v2_tck via pyiceberg",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables (orders_v2_tck)",
+        "response_excerpt": "created orders_v2_tck via pyiceberg"
+      }
+    },
+    {
+      "check_id": "v2.load_table",
+      "suite": "V2Core",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 250.49,
+      "p95_ms": 250.49,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "loaded v2 table via pyiceberg",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2",
+        "response_excerpt": "loaded v2 table via pyiceberg"
+      }
+    },
+    {
+      "check_id": "v2.schema_evolution",
+      "suite": "V2Core",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 11759.48,
+      "p95_ms": 11759.48,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "committed schema evolution on orders_v2_tck via pyiceberg",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2_tck (add-schema)",
+        "response_excerpt": "committed schema evolution on orders_v2_tck via pyiceberg"
+      }
+    },
+    {
+      "check_id": "v2.snapshot_history",
+      "suite": "V2Core",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 226.44,
+      "p95_ms": 226.44,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "verified 1 snapshot(s) via pyiceberg",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2",
+        "response_excerpt": "verified 1 snapshot(s) via pyiceberg"
+      }
+    },
+    {
+      "check_id": "v3.metadata_parse",
+      "suite": "V3UnityCatalog",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 203.87,
+      "p95_ms": 203.87,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant",
+      "notes": "PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support",
+      "evidence": {
+        "request": "pyiceberg v3.metadata_parse",
+        "response_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant"
+      }
+    },
+    {
+      "check_id": "v3.deletion_vectors",
+      "suite": "V3UnityCatalog",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 201.65,
+      "p95_ms": 201.65,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant",
+      "notes": "PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support",
+      "evidence": {
+        "request": "pyiceberg v3.deletion_vectors",
+        "response_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant"
+      }
+    },
+    {
+      "check_id": "v3.row_lineage",
+      "suite": "V3UnityCatalog",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 204.22,
+      "p95_ms": 204.22,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant",
+      "notes": "PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support",
+      "evidence": {
+        "request": "pyiceberg v3.row_lineage",
+        "response_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant"
+      }
+    },
+    {
+      "check_id": "v3.variant_type",
+      "suite": "V3UnityCatalog",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 197.6,
+      "p95_ms": 197.6,
+      "http_status": null,
+      "error_model": null,
+      "stderr_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant",
+      "notes": "PyIceberg 0.12.0 lacks Iceberg v3 / VARIANT schema parser support",
+      "evidence": {
+        "request": "pyiceberg v3.variant_type",
+        "response_excerpt": "pyiceberg 0.12.0 v3 metadata/VARIANT unsupported (https://github.com/apache/iceberg-python/issues/1887): 1 validation error for TableResponse\nmetadata.3.schemas.0.fields.2.type\n  Value error, Unsupported field type: 'variant' [type=value_error, input_value='variant"
+      }
+    },
+    {
+      "check_id": "v3.partition_to_liquid_clustering",
+      "suite": "V3UnityCatalog",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Fail",
+      "p50_ms": 6042.45,
+      "p95_ms": 6042.45,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "reloaded clustered_v3 did not show liquid clustering translation",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables (clustered_v3)",
+        "response_excerpt": "reloaded clustered_v3 did not show liquid clustering translation"
+      }
+    },
+    {
+      "check_id": "views.list_and_load",
+      "suite": "ViewsAndCredentials",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 156.12,
+      "p95_ms": 156.12,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)",
+      "notes": "pyiceberg 0.12.0 REST catalog view probe (views.list_and_load)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views/active_orders_view",
+        "response_excerpt": "pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)"
+      }
+    },
+    {
+      "check_id": "views.dialect_resolution",
+      "suite": "ViewsAndCredentials",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 152.07,
+      "p95_ms": 152.07,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)",
+      "notes": "pyiceberg 0.12.0 REST catalog view probe (views.dialect_resolution)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/views/active_orders_view",
+        "response_excerpt": "pyiceberg 0.12.0 lacks Iceberg REST View catalog API (upstream: https://github.com/apache/iceberg-python/issues/972)"
+      }
+    },
+    {
+      "check_id": "cred.vended_credentials",
+      "suite": "ViewsAndCredentials",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Unsupported",
+      "p50_ms": 318.8,
+      "p95_ms": 318.8,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here)",
+      "notes": "Catalog returned zero vended credentials for `r2://` storage",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2 [X-Iceberg-Access-Delegation: vended-credentials]",
+        "response_excerpt": "Provider gap: catalog returned HTTP 200 with empty storage-credentials, config credential keys, and /credentials for `r2://` storage (Databricks UC Iceberg REST does not vend `r2` credentials here)"
+      }
+    },
+    {
+      "check_id": "conc.optimistic_conflict",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 161.68,
+      "p95_ms": 161.68,
+      "http_status": 409,
+      "error_model": {
+        "error": {
+          "code": 409,
+          "message": "Requirement failed: branch main has changed: expected id 999999 != 671442672318935851 (request_id: f40a5e4b-d1c5-4a97-8562-f92a52b4980d)",
+          "type": "CommitFailedException"
+        }
+      },
+      "stderr_excerpt": null,
+      "notes": "catalog enforced optimistic concurrency (409 CommitFailedException)",
+      "evidence": {
+        "request": "POST /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/orders_v2",
+        "response_excerpt": "catalog enforced optimistic concurrency (409 CommitFailedException)"
+      }
+    },
+    {
+      "check_id": "abac.row_filter_column_mask",
+      "suite": "ConcurrencyAndAbac",
+      "engine": "pyiceberg",
+      "engine_version": "0.12.0",
+      "status": "Pass",
+      "p50_ms": 193.95,
+      "p95_ms": 193.95,
+      "http_status": 200,
+      "error_model": null,
+      "stderr_excerpt": null,
+      "notes": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)",
+      "evidence": {
+        "request": "GET /v1/catalogs/icegauge_r2/namespaces/icegauge_tck/tables/abac_customers",
+        "response_excerpt": "ABAC-governed table returned config.scan-planning-mode=server (server-side planning enforced)"
+      }
+    }
+  ]
+}

@@ -171,5 +171,11 @@ function toggleTheme() {
   const cur = root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
 }
-window.addEventListener('DOMContentLoaded', applyKind);
+window.addEventListener('DOMContentLoaded', () => {
+  const qTheme = new URLSearchParams(window.location.search).get('theme');
+  if (qTheme === 'dark' || qTheme === 'light') {
+    document.documentElement.dataset.theme = qTheme;
+  }
+  applyKind();
+});
 </script></div></body></html>

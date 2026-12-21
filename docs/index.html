@@ -1,199 +1,823 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>icegauge — Multi-Engine Iceberg REST Conformance Portal</title>
+<title>icegauge — Multi-Engine Iceberg REST Conformance Suite &amp; Portal</title>
 <meta name="description" content="Executable multi-engine Apache Iceberg REST conformance suite, compatibility matrix generator, regression diff tool, and token-scrubbing VCR replay proxy for iceberg-rust, DataFusion, DuckDB, and PyIceberg.">
 <meta property="og:title" content="icegauge — Multi-Engine Iceberg REST Conformance Portal">
-<meta property="og:description" content="Compare iceberg-rust, Apache DataFusion, DuckDB, and PyIceberg across live-captured, token-scrubbed Iceberg REST catalog fixtures.">
+<meta property="og:description" content="Stop guessing which Iceberg engines work with your REST catalog. Compare iceberg-rust, DataFusion, DuckDB, and PyIceberg across scrubbed live fixtures.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://david-engelmann.github.io/icegauge/">
 <meta property="og:image" content="https://david-engelmann.github.io/icegauge/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cpath d='M8 22a9 9 0 1 1 16 0' fill='none' stroke='%2358a6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16 17l5-5' stroke='%233fb950' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='17' r='2.2' fill='%23e6edf3'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Cpath d='M7 22a9.5 9.5 0 1 1 18 0' fill='none' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16 17l5-5' stroke='%233fb950' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='17' r='2.2' fill='%23e6edf3'/%3E%3C/svg%3E">
 <style>
-:root {
-  --bg: #ffffff; --surface: #f6f8fa; --surface-alt: #eef2f6; --border: #d0d7de;
-  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-soft: rgba(9, 105, 218, 0.12);
-  --pass: #1a7f37; --fail: #cf222e; --warn: #bf8700;
+:root, :root[data-theme="dark"] {
+  --bg: #080c12;
+  --bg-elev: #0d1117;
+  --surface: #121821;
+  --surface-2: #171f2b;
+  --border: #253041;
+  --border-strong: #334258;
+  --text: #eef3f9;
+  --muted: #8fa0b5;
+  --dim: #66788e;
+  --accent: #38bdf8;
+  --accent-2: #58a6ff;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --glow: rgba(56, 189, 248, 0.16);
+  --pass: #3fb950;
+  --pass-soft: rgba(63, 185, 80, 0.14);
+  --fail: #f85149;
+  --fail-soft: rgba(248, 81, 73, 0.14);
+  --unsup: #d29922;
+  --unsup-soft: rgba(210, 153, 34, 0.14);
+  --nav-bg: rgba(8, 12, 18, 0.82);
+  --term-bg: #0a0e14;
+  --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d;
-    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
-    --pass: #3fb950; --fail: #f85149; --warn: #d29922;
-  }
+:root[data-theme="light"] {
+  --bg: #f6f8fb;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --border: #d0d7de;
+  --border-strong: #b6c2cf;
+  --text: #161b22;
+  --muted: #526071;
+  --dim: #6e7d8f;
+  --accent: #0969da;
+  --accent-2: #0550ae;
+  --accent-soft: rgba(9, 105, 218, 0.10);
+  --glow: rgba(9, 105, 218, 0.11);
+  --pass: #1a7f37;
+  --pass-soft: rgba(26, 127, 55, 0.12);
+  --fail: #cf222e;
+  --fail-soft: rgba(207, 34, 46, 0.11);
+  --unsup: #9a6700;
+  --unsup-soft: rgba(191, 135, 0, 0.13);
+  --nav-bg: rgba(246, 248, 251, 0.86);
+  --term-bg: #0d1117;
+  --shadow: 0 18px 44px rgba(22, 27, 34, 0.10);
 }
-:root[data-theme="dark"] {
-  --bg: #0d1117; --surface: #161b22; --surface-alt: #1f2630; --border: #30363d;
-  --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.15);
-  --pass: #3fb950; --fail: #f85149; --warn: #d29922;
-}
+
 * { box-sizing: border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-.wrap { max-width: 1360px; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; }
-.hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
-.hero h1 { margin: 0; font-size: 1.85rem; letter-spacing: -0.02em; }
-.hero p { margin: 0.3rem 0 0; color: var(--muted); max-width: 72ch; font-size: 0.95rem; }
-.links { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.btn, a.btn { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 0.42rem 0.78rem; font-size: 0.84rem; font-weight: 500; text-decoration: none; cursor: pointer; }
-.btn:hover, a.btn:hover { border-color: var(--accent); color: var(--accent); }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }
-.stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.stat .v { font-size: 1.25rem; font-weight: 700; margin-top: 0.2rem; }
-.stat .s { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
-.install-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
-.install-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem; }
-.install-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.3rem; }
-.install-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-.copy-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 0.14rem 0.5rem; font-size: 0.72rem; font-weight: 500; cursor: pointer; line-height: 1.4; }
-.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-.copy-btn.copied { border-color: var(--pass); color: var(--pass); }
-.install-card code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; word-break: break-all; }
-.tabs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
-.tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.tab { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.48rem 0.9rem; font-size: 0.87rem; font-weight: 500; cursor: pointer; }
-.tab:hover { border-color: var(--accent); }
-.tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.frame-shell { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
-iframe { width: 100%; height: 78vh; min-height: 620px; border: none; display: block; }
-footer { margin-top: 1.25rem; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(900px 420px at 50% -110px, var(--glow), transparent 68%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-elev) 100%);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+
+/* Sticky Glass Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0.62rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+.ver-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.nav-links a { text-decoration: none; font-weight: 500; transition: color 0.15s; }
+.nav-links a:hover { color: var(--text); }
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.36rem 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.54rem 1.05rem;
+  font-size: 0.88rem;
+}
+.btn-primary:hover { color: #ffffff; filter: brightness(1.08); border-color: #7dd3fc; }
+.btn-lg { padding: 0.54rem 1.05rem; font-size: 0.88rem; }
+
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.75rem 0 1.35rem;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  margin-bottom: 0.65rem;
+  letter-spacing: 0.02em;
+}
+.dot-pulse {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--pass);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.22);
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+.hero h1 span {
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="light"] .hero h1 span {
+  background: linear-gradient(90deg, #0284c7, #2563eb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-sub {
+  margin: 0.65rem 0 1rem;
+  font-size: 0.96rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+
+/* Install Switcher */
+.install-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  box-shadow: var(--shadow);
+}
+.install-tabs {
+  display: flex;
+  gap: 0.3rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.2rem;
+  margin-bottom: 0.65rem;
+}
+.itab {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 6px;
+  padding: 0.32rem 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.itab.active {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.install-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: var(--term-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.68rem;
+}
+.install-cmd-row code {
+  color: #e6edf3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.install-cmd-row code .prompt { color: #3fb950; margin-right: 0.45rem; }
+.copy-btn {
+  background: #1b2430;
+  color: #cbd5e1;
+  border: 1px solid #303c4d;
+  border-radius: 6px;
+  padding: 0.24rem 0.58rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.copy-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+.copy-btn.copied { border-color: #3fb950; color: #3fb950; }
+.install-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.52rem;
+  font-size: 0.74rem;
+  color: var(--dim);
+}
+.install-meta strong { color: var(--muted); font-weight: 600; }
+
+/* Engine Scorecard Grid */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0.65rem;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.section-head .legend {
+  display: flex;
+  gap: 0.8rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 0.3rem; vertical-align: middle; }
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+.score-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.78rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.score-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.eng-name { font-weight: 700; font-size: 0.95rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.eng-ver { font-size: 0.73rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.bar-row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 0.45rem; font-size: 0.72rem; }
+.bar-lbl { color: var(--dim); font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  gap: 1px;
+}
+.seg-p { background: var(--pass); }
+.seg-f { background: var(--fail); }
+.seg-u { background: var(--unsup); opacity: 0.85; }
+.bar-stat { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.71rem; }
+.eng-tag { font-size: 0.74rem; color: var(--muted); line-height: 1.35; border-top: 1px solid var(--border); padding-top: 0.42rem; }
+
+/* Demo Browser Window */
+.demo-window {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.win-chrome {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  padding: 0.52rem 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.win-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.traffic { display: inline-flex; gap: 0.36rem; }
+.traffic span { width: 10px; height: 10px; border-radius: 50%; }
+.t-red { background: #ff5f57; }
+.t-yel { background: #febc2e; }
+.t-grn { background: #28c840; }
+.url-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.2rem 0.65rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 580px;
+}
+.artifact-links { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.chip-link {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.2rem 0.52rem;
+  text-decoration: none;
+}
+.chip-link:hover { border-color: var(--accent); color: var(--accent); }
+
+.demo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+}
+.dtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0.38rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.dtab:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+.dtab.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(56, 189, 248, 0.35);
+  font-weight: 600;
+}
+.pill-num {
+  font-size: 0.68rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0.04rem 0.36rem;
+  border-radius: 999px;
+}
+.pill-pass { background: var(--pass-soft); color: var(--pass); }
+.pill-fail { background: var(--fail-soft); color: var(--fail); }
+
+iframe {
+  width: 100%;
+  height: 74vh;
+  min-height: 610px;
+  border: none;
+  display: block;
+  background: var(--bg-elev);
+}
+.cli-demo-pane {
+  display: none;
+  background: #0a0e14;
+  color: #e6edf3;
+  padding: 1.2rem 1.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  line-height: 1.62;
+  overflow-x: auto;
+  min-height: 540px;
+}
+.cli-demo-pane.active { display: block; }
+.cli-demo-pane pre { margin: 0; white-space: pre; }
+.c-prompt { color: #38bdf8; font-weight: 700; }
+.c-ok { color: #3fb950; font-weight: 700; }
+.c-reg { color: #f85149; font-weight: 700; }
+.c-dim { color: #7d8b9e; }
+.c-hi { color: #f0f6fc; font-weight: 600; }
+.c-warn { color: #d29922; }
+.cli-sep { border: 0; border-top: 1px dashed #243040; margin: 0.9rem 0; }
+
+/* Quickstart Strip */
+.qs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+.qs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.95rem 1rem;
+}
+.qs-step {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+.qs-card h3 { margin: 0 0 0.45rem; font-size: 0.95rem; }
+.qs-card pre {
+  margin: 0;
+  background: var(--term-bg);
+  color: #dbe6f3;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.78rem;
+  font-size: 0.76rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--dim);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--accent); }
+
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; }
+  .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qs-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .score-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .url-pill { max-width: 220px; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hero">
-    <div>
-      <h1>icegauge Compatibility Portal</h1>
-      <p>Executable multi-engine Iceberg REST conformance suite comparing <code>iceberg-rust</code>, Apache DataFusion, DuckDB, and PyIceberg across live-captured, token-scrubbed catalog fixtures.</p>
-    </div>
-    <div class="links">
-      <a class="btn" href="https://github.com/david-engelmann/icegauge" target="_blank" rel="noopener">GitHub Repo</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="7" fill="#0d1522" stroke="#253549" stroke-width="1.5"/>
+        <path d="M7.5 22a9.2 9.2 0 1 1 17 0" fill="none" stroke="url(#ig)" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M16 17.5l5.2-5.2" stroke="#3fb950" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="16" cy="17.5" r="2.2" fill="#e6edf3"/>
+      </svg>
+      <span>icegauge</span>
+      <span class="ver-pill">v0.2.2</span>
+    </a>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a href="#scorecards">Engine Scorecards</a>
+      <a href="#demo">Live Matrix</a>
+      <a href="#demo" onclick="selectDemoTab('cli')">CLI Demo</a>
+      <a href="#quickstart">Quickstart</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn" href="https://github.com/david-engelmann/icegauge" target="_blank" rel="noopener">GitHub</a>
       <a class="btn" href="https://crates.io/crates/icegauge-cli" target="_blank" rel="noopener">crates.io</a>
       <a class="btn" href="https://pypi.org/project/icegauge-pyiceberg/" target="_blank" rel="noopener">PyPI</a>
-      <button type="button" id="portal-theme-toggle" class="btn" onclick="togglePortalTheme()">Toggle Theme</button>
+      <button type="button" id="portal-theme-toggle" class="btn" onclick="togglePortalTheme()">Light Mode</button>
     </div>
   </div>
+</header>
 
-  <div class="stats">
-    <div class="stat">
-      <div class="k">Engines Measured</div>
-      <div class="v">4 Engines / 17 Checks</div>
-      <div class="s">iceberg-rust 0.11, DataFusion 54.2, DuckDB 2.0.1, PyIceberg 0.12</div>
-    </div>
-    <div class="stat">
-      <div class="k">Databricks UC (External R2)</div>
-      <div class="v" style="color:var(--pass)">41 PASS / 3 FAIL / 24 UNSUP</div>
-      <div class="s">39 scrubbed cassettes &middot; 100% offline replay parity</div>
-    </div>
-    <div class="stat">
-      <div class="k">Databricks UC (Default S3)</div>
-      <div class="v" style="color:var(--warn)">35 PASS / 9 FAIL / 24 UNSUP</div>
-      <div class="s">30 scrubbed cassettes &middot; REST ACL write diff</div>
-    </div>
-    <div class="stat">
-      <div class="k">Secret Safety</div>
-      <div class="v">0 Leaked Secrets</div>
-      <div class="s">Pre-write scrubber + CI gate over every cassette &amp; report</div>
-    </div>
-  </div>
-
-  <div class="install-box">
-    <div class="install-card">
-      <div class="install-card-head">
-        <div class="label">Prebuilt Binary (cargo-binstall)</div>
-        <button type="button" class="copy-btn" onclick="copyInstall(this, 'cargo binstall icegauge-cli')">Copy</button>
+<main class="wrap" id="top">
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><span class="dot-pulse"></span> Zero-spend deterministic VCR replay &middot; 86 scrubbed fixtures</div>
+      <h1>Stop guessing which Iceberg engines work with your <span>REST catalog</span>.</h1>
+      <p class="hero-sub">Executable conformance suite, regression diff tool, and token-scrubbing VCR replay proxy comparing <strong>iceberg-rust</strong>, <strong>Apache DataFusion</strong>, <strong>DuckDB</strong>, and <strong>PyIceberg</strong> across Databricks Unity Catalog (R2 &amp; S3), Polaris, Lakekeeper, S3 Tables, Nessie, and Gravitino.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#demo">Explore Live Matrix</a>
+        <a class="btn btn-lg" href="#quickstart">30s Offline Quickstart</a>
       </div>
-      <code>cargo binstall icegauge-cli</code>
     </div>
-    <div class="install-card">
-      <div class="install-card-head">
-        <div class="label">From Source (crates.io)</div>
-        <button type="button" class="copy-btn" onclick="copyInstall(this, 'cargo install icegauge-cli --locked')">Copy</button>
-      </div>
-      <code>cargo install icegauge-cli --locked</code>
-    </div>
-    <div class="install-card">
-      <div class="install-card-head">
-        <div class="label">Python &amp; DuckDB Subprocess Driver (PyPI)</div>
-        <button type="button" class="copy-btn" onclick="copyInstall(this, 'pip install icegauge-pyiceberg')">Copy</button>
-      </div>
-      <code>pip install icegauge-pyiceberg</code>
-    </div>
-  </div>
 
-  <div class="tabs-bar">
-    <div class="tabs" role="tablist" aria-label="Compatibility Reports">
-      <button type="button" class="tab active" data-src="reports/databricks-uc-matrix.html" onclick="selectReport(this)">Databricks UC — Cloudflare R2</button>
-      <button type="button" class="tab" data-src="reports/databricks-uc-s3-matrix.html" onclick="selectReport(this)">Databricks UC — Workspace S3</button>
-      <button type="button" class="tab" data-src="reports/databricks-r2-vs-s3-diff.html" onclick="selectReport(this)">R2 vs S3 Diff</button>
+    <div class="install-panel" aria-label="Install icegauge">
+      <div class="install-tabs" role="tablist">
+        <button type="button" class="itab active" data-cmd="cargo binstall icegauge-cli" data-note="Prebuilt Linux &amp; macOS binaries" onclick="selectInstall(this)">cargo-binstall</button>
+        <button type="button" class="itab" data-cmd="cargo install icegauge-cli --locked" data-note="Compile from crates.io (Rust 1.95+)" onclick="selectInstall(this)">crates.io</button>
+        <button type="button" class="itab" data-cmd="pip install icegauge-pyiceberg" data-note="Optional PyIceberg + DuckDB driver" onclick="selectInstall(this)">PyPI</button>
+      </div>
+      <div class="install-cmd-row">
+        <code id="install-code"><span class="prompt">$</span>cargo binstall icegauge-cli</code>
+        <button type="button" id="install-copy-btn" class="copy-btn" onclick="copyCurrentInstall()">Copy</button>
+      </div>
+      <div class="install-meta">
+        <span id="install-note">Prebuilt Linux &amp; macOS binaries</span>
+        <strong>MIT &middot; 0 Leaked Secrets</strong>
+      </div>
     </div>
-    <a id="standalone-link" class="btn" href="reports/databricks-uc-matrix.html" target="_blank" rel="noopener">Open Standalone View</a>
-  </div>
+  </section>
 
-  <div class="frame-shell">
+  <section id="scorecards">
+    <div class="section-head">
+      <h2>Measured Engine Scorecards &mdash; Databricks Unity Catalog (2026-12-13)</h2>
+      <div class="legend">
+        <span><i style="background:var(--pass)"></i>Pass</span>
+        <span><i style="background:var(--fail)"></i>Fail</span>
+        <span><i style="background:var(--unsup)"></i>Unsupported (upstream / provider)</span>
+      </div>
+    </div>
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="score-top">
+          <span class="eng-name">iceberg-rust</span>
+          <span class="eng-ver">0.11.0</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">R2</span>
+          <div class="bar-track" title="12 Pass, 1 Fail, 4 Unsupported">
+            <span class="seg-p" style="width:70.6%"></span><span class="seg-f" style="width:5.9%"></span><span class="seg-u" style="width:23.5%"></span>
+          </div>
+          <span class="bar-stat">12P / 1F / 4U</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">S3</span>
+          <div class="bar-track" title="10 Pass, 3 Fail, 4 Unsupported">
+            <span class="seg-p" style="width:58.8%"></span><span class="seg-f" style="width:17.6%"></span><span class="seg-u" style="width:23.5%"></span>
+          </div>
+          <span class="bar-stat">10P / 3F / 4U</span>
+        </div>
+        <div class="eng-tag">v3 DV, row lineage &amp; VARIANT ready; ViewCatalog pending (#490)</div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-top">
+          <span class="eng-name">datafusion</span>
+          <span class="eng-ver">54.2.0</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">R2</span>
+          <div class="bar-track" title="12 Pass, 1 Fail, 4 Unsupported">
+            <span class="seg-p" style="width:70.6%"></span><span class="seg-f" style="width:5.9%"></span><span class="seg-u" style="width:23.5%"></span>
+          </div>
+          <span class="bar-stat">12P / 1F / 4U</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">S3</span>
+          <div class="bar-track" title="10 Pass, 3 Fail, 4 Unsupported">
+            <span class="seg-p" style="width:58.8%"></span><span class="seg-f" style="width:17.6%"></span><span class="seg-u" style="width:23.5%"></span>
+          </div>
+          <span class="bar-stat">10P / 3F / 4U</span>
+        </div>
+        <div class="eng-tag">v2/v3 R2 reads &amp; writes pass; Spark SQL view resolution absent</div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-top">
+          <span class="eng-name">duckdb</span>
+          <span class="eng-ver">2.0.1</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">R2</span>
+          <div class="bar-track" title="9 Pass, 0 Fail, 8 Unsupported">
+            <span class="seg-p" style="width:52.9%"></span><span class="seg-u" style="width:47.1%"></span>
+          </div>
+          <span class="bar-stat">9P / 0F / 8U</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">S3</span>
+          <div class="bar-track" title="9 Pass, 0 Fail, 8 Unsupported">
+            <span class="seg-p" style="width:52.9%"></span><span class="seg-u" style="width:47.1%"></span>
+          </div>
+          <span class="bar-stat">9P / 0F / 8U</span>
+        </div>
+        <div class="eng-tag">Clean ATTACH reads (v2, v3 VARIANT, snapshots); no REST DDL</div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-top">
+          <span class="eng-name">pyiceberg</span>
+          <span class="eng-ver">0.12.0</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">R2</span>
+          <div class="bar-track" title="8 Pass, 1 Fail, 8 Unsupported">
+            <span class="seg-p" style="width:47.1%"></span><span class="seg-f" style="width:5.9%"></span><span class="seg-u" style="width:47.1%"></span>
+          </div>
+          <span class="bar-stat">8P / 1F / 8U</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">S3</span>
+          <div class="bar-track" title="6 Pass, 3 Fail, 8 Unsupported">
+            <span class="seg-p" style="width:35.3%"></span><span class="seg-f" style="width:17.6%"></span><span class="seg-u" style="width:47.1%"></span>
+          </div>
+          <span class="bar-stat">6P / 3F / 8U</span>
+        </div>
+        <div class="eng-tag">v2 CRUD &amp; R2 PyArrowFileIO pass; v3 VARIANT unsupported (#1887)</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="demo-window" aria-label="Interactive Conformance Demo">
+    <div class="win-chrome">
+      <div class="win-left">
+        <span class="traffic" aria-hidden="true"><span class="t-red"></span><span class="t-yel"></span><span class="t-grn"></span></span>
+        <span class="url-pill" id="win-url">david-engelmann.github.io/icegauge/reports/databricks-uc-matrix.html</span>
+      </div>
+      <div class="artifact-links">
+        <a id="standalone-link" class="chip-link" href="reports/databricks-uc-matrix.html" target="_blank" rel="noopener">Open Standalone &#8599;</a>
+        <a id="json-link" class="chip-link" href="reports/databricks-uc-results.json" target="_blank" rel="noopener">Raw JSON</a>
+        <a id="md-link" class="chip-link" href="reports/databricks-uc-matrix.md" target="_blank" rel="noopener">Markdown</a>
+        <a class="chip-link" href="reports/databricks-uc-badge.svg" target="_blank" rel="noopener">SVG Badge</a>
+      </div>
+    </div>
+
+    <div class="demo-tabs" role="tablist" aria-label="Compatibility Reports">
+      <button type="button" class="dtab active" data-key="r2" data-src="reports/databricks-uc-matrix.html" data-json="reports/databricks-uc-results.json" data-md="reports/databricks-uc-matrix.md" onclick="selectReport(this)">
+        Databricks UC &mdash; Cloudflare R2 <span class="pill-num pill-pass">41P / 3F</span>
+      </button>
+      <button type="button" class="dtab" data-key="s3" data-src="reports/databricks-uc-s3-matrix.html" data-json="reports/databricks-uc-s3-results.json" data-md="reports/databricks-uc-s3-matrix.md" onclick="selectReport(this)">
+        Databricks UC &mdash; Workspace S3 <span class="pill-num pill-fail">35P / 9F</span>
+      </button>
+      <button type="button" class="dtab" data-key="diff" data-src="reports/databricks-r2-vs-s3-diff.html" data-json="reports/databricks-uc-s3-results.json" data-md="reports/databricks-r2-vs-s3-diff.md" onclick="selectReport(this)">
+        R2 vs S3 Diff <span class="pill-num pill-fail">6 Regressions</span>
+      </button>
+      <button type="button" class="dtab" data-key="cli" onclick="selectReport(this)">
+        Offline CLI &amp; VCR Demo
+      </button>
+    </div>
+
     <iframe id="report-frame" title="icegauge Compatibility Matrix" src="reports/databricks-uc-matrix.html" onload="syncFrameTheme()"></iframe>
-  </div>
+
+    <div id="cli-demo-pane" class="cli-demo-pane" aria-label="Offline CLI Transcript">
+<pre><span class="c-dim"># 1. Verify all 4 engine adapters and committed VCR cassettes offline</span>
+<span class="c-prompt">$</span> <span class="c-hi">icegauge doctor --cassettes cassettes</span>
+icegauge doctor v0.2.2
+<span class="c-ok">[OK]</span>   engine.iceberg-rust        0.11.0
+<span class="c-ok">[OK]</span>   engine.datafusion          54.2.0 (iceberg-datafusion 0.11.0)
+<span class="c-ok">[OK]</span>   engine.duckdb              2.0.1
+<span class="c-ok">[OK]</span>   engine.pyiceberg           0.12.0
+<span class="c-ok">[OK]</span>   cassettes.databricks-uc-v3    39 file(s) clean
+<span class="c-ok">[OK]</span>   cassettes.databricks-uc-v3-s3 30 file(s) clean
+<span class="c-ok">[OK]</span>   cassettes.synthetic-uc        17 file(s) clean
+<span class="c-ok">doctor PASSED — core runtime and cassettes healthy.</span>
+
+<hr class="cli-sep"><span class="c-dim"># 2. Replay live Databricks Unity Catalog traffic locally ($0 cloud spend)</span>
+<span class="c-prompt">$</span> <span class="c-hi">icegauge replay --cassettes cassettes/databricks-uc-v3 --listen 127.0.0.1:8181 --coverage-out coverage.json</span>
+<span class="c-dim">listening on http://127.0.0.1:8181 (39 scrubbed cassettes loaded, coverage endpoint /_icegauge/coverage)</span>
+
+<hr class="cli-sep"><span class="c-dim"># 3. Gate CI against catalog regressions between external R2 and default S3</span>
+<span class="c-prompt">$</span> <span class="c-hi">icegauge diff --baseline reports/databricks-uc-results.json --candidate reports/databricks-uc-s3-results.json --fail-on-regression</span>
+<span class="c-hi">Summary:</span> 68 pairs | <span class="c-reg">6 Regressions</span> | 0 Fixed | 0 Changed | 62 Unchanged
+
+<span class="c-reg">REGRESSION</span>  datafusion    v2.create_table      <span class="c-ok">PASS</span> -&gt; <span class="c-reg">FAIL</span>  (p50 Δ -4319.27 ms)
+<span class="c-reg">REGRESSION</span>  iceberg-rust  v2.create_table      <span class="c-ok">PASS</span> -&gt; <span class="c-reg">FAIL</span>  (p50 Δ -4594.68 ms)
+<span class="c-reg">REGRESSION</span>  pyiceberg     v2.create_table      <span class="c-ok">PASS</span> -&gt; <span class="c-reg">FAIL</span>  (p50 Δ -5332.86 ms)  <span class="c-dim">ForbiddenException</span>
+<span class="c-reg">REGRESSION</span>  datafusion    v2.schema_evolution  <span class="c-ok">PASS</span> -&gt; <span class="c-reg">FAIL</span>  (p50 Δ -11227.64 ms)
+<span class="c-reg">REGRESSION</span>  iceberg-rust  v2.schema_evolution  <span class="c-ok">PASS</span> -&gt; <span class="c-reg">FAIL</span>  (p50 Δ -11599.00 ms)
+<span class="c-reg">REGRESSION</span>  pyiceberg     v2.schema_evolution  <span class="c-ok">PASS</span> -&gt; <span class="c-reg">FAIL</span>  (p50 Δ -11360.71 ms)  <span class="c-dim">ForbiddenException</span>
+<span class="c-warn">exit code 2 (regression gate triggered)</span>
+
+<hr class="cli-sep"><span class="c-dim"># 4. Pre-publish leak audit across cassettes, reports, docs, and profiles</span>
+<span class="c-prompt">$</span> <span class="c-hi">icegauge verify-outputs --path docs --path reports --path cassettes --path profiles --path .github</span>
+<span class="c-ok">verified 128 total file(s) with zero leaked secrets</span></pre>
+    </div>
+  </section>
+
+  <section id="quickstart" class="qs-grid">
+    <div class="qs-card">
+      <div class="qs-step">Step 1 &middot; Offline Replay ($0)</div>
+      <h3>Serve Scrubbed Cassettes</h3>
+      <pre>icegauge replay \
+  --cassettes cassettes/databricks-uc-v3 \
+  --listen 127.0.0.1:8181</pre>
+    </div>
+    <div class="qs-card">
+      <div class="qs-step">Step 2 &middot; Run All 4 Engines</div>
+      <h3>Generate Matrix &amp; CI Reports</h3>
+      <pre>DATABRICKS_HOST=127.0.0.1:8181 \
+DATABRICKS_TOKEN=offline-replay \
+icegauge run --profile profiles/unity-catalog.toml \
+  --engines iceberg-rust,datafusion,duckdb,pyiceberg \
+  --out results.json</pre>
+    </div>
+    <div class="qs-card">
+      <div class="qs-step">Step 3 &middot; Diff &amp; Audit</div>
+      <h3>Gate Regressions &amp; Leaks</h3>
+      <pre>icegauge diff --baseline reports/databricks-uc-results.json \
+  --candidate results.json --fail-on-regression
+icegauge verify-outputs --path results.json</pre>
+    </div>
+  </section>
 
   <footer>
-    <span>Generated by <code>icegauge</code> (MIT License) &middot; Zero-spend deterministic replay via <code>icegauge replay</code>.</span>
+    <span>Built with Rust &amp; MIT License &middot; <a href="https://github.com/david-engelmann/icegauge/blob/main/COMPATIBILITY.md">COMPATIBILITY.md</a> &middot; <a href="https://github.com/david-engelmann/icegauge/blob/main/SECURITY.md">SECURITY.md</a> &middot; <a href="https://github.com/david-engelmann/icegauge/blob/main/ROADMAP.md">ROADMAP.md</a></span>
     <span>Not affiliated with or endorsed by Databricks.</span>
   </footer>
-</div>
+</main>
 
 <script>
-function selectReport(btn) {
-  const src = btn.dataset.src;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+let currentInstallCmd = 'cargo binstall icegauge-cli';
+
+function selectInstall(btn) {
+  document.querySelectorAll('.itab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  const frame = document.getElementById('report-frame');
-  if (frame) frame.src = src;
-  const link = document.getElementById('standalone-link');
-  if (link) link.href = src;
+  currentInstallCmd = btn.dataset.cmd;
+  document.getElementById('install-code').innerHTML = '<span class="prompt">$</span>' + currentInstallCmd;
+  document.getElementById('install-note').textContent = btn.dataset.note;
 }
-function syncFrameTheme() {
-  const frame = document.getElementById('report-frame');
-  const cur = document.documentElement.dataset.theme;
-  if (!frame || !cur) return;
-  try {
-    const fdoc = frame.contentDocument;
-    if (fdoc && fdoc.documentElement) {
-      fdoc.documentElement.dataset.theme = cur;
-      const fbtn = fdoc.getElementById('theme-toggle');
-      if (fbtn && fbtn.textContent !== 'Toggle Theme') {
-        fbtn.textContent = cur === 'dark' ? 'Light Mode' : 'Dark Mode';
-      }
-    }
-  } catch (_) {}
-}
-function togglePortalTheme() {
-  const root = document.documentElement;
-  const cur = root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  const btn = document.getElementById('portal-theme-toggle');
-  if (btn) btn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
-  syncFrameTheme();
-}
-function copyInstall(btn, text) {
+
+function copyText(text, btn) {
   const done = () => {
-    const prev = btn.dataset.label || 'Copy';
-    btn.dataset.label = prev;
     btn.textContent = 'Copied!';
     btn.classList.add('copied');
-    setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1500);
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => {
-      fallbackCopy(text);
-      done();
-    });
+    navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopy(text); done(); });
   } else {
     fallbackCopy(text);
     done();
   }
+}
+function copyCurrentInstall() {
+  copyText(currentInstallCmd, document.getElementById('install-copy-btn'));
 }
 function fallbackCopy(text) {
   const ta = document.createElement('textarea');
@@ -205,10 +829,87 @@ function fallbackCopy(text) {
   try { document.execCommand('copy'); } catch (_) {}
   document.body.removeChild(ta);
 }
-window.addEventListener('DOMContentLoaded', () => {
-  const cur = document.documentElement.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+function selectReport(btn) {
+  const key = btn.dataset.key;
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const frame = document.getElementById('report-frame');
+  const cli = document.getElementById('cli-demo-pane');
+  const urlPill = document.getElementById('win-url');
+  const standalone = document.getElementById('standalone-link');
+  const jsonLink = document.getElementById('json-link');
+  const mdLink = document.getElementById('md-link');
+
+  if (key === 'cli') {
+    frame.style.display = 'none';
+    cli.classList.add('active');
+    urlPill.textContent = 'icegauge — zsh — offline replay & diff demo';
+    standalone.style.display = 'none';
+    jsonLink.style.display = 'none';
+    mdLink.style.display = 'none';
+  } else {
+    const src = btn.dataset.src;
+    cli.classList.remove('active');
+    frame.style.display = 'block';
+    frame.src = src;
+    urlPill.textContent = 'david-engelmann.github.io/icegauge/' + src;
+    standalone.style.display = '';
+    standalone.href = src;
+    jsonLink.style.display = '';
+    jsonLink.href = btn.dataset.json;
+    mdLink.style.display = '';
+    mdLink.href = btn.dataset.md;
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.set('tab', key);
+  window.history.replaceState({}, '', url);
+}
+
+function selectDemoTab(key) {
+  const btn = document.querySelector('.dtab[data-key="' + key + '"]');
+  if (btn) selectReport(btn);
+}
+
+function syncFrameTheme() {
+  const frame = document.getElementById('report-frame');
+  const cur = document.documentElement.dataset.theme || 'dark';
+  if (!frame) return;
+  try {
+    const fdoc = frame.contentDocument;
+    if (fdoc && fdoc.documentElement) {
+      fdoc.documentElement.dataset.theme = cur;
+      const fbtn = fdoc.getElementById('theme-toggle');
+      if (fbtn && fbtn.textContent !== 'Toggle Theme') {
+        fbtn.textContent = cur === 'dark' ? 'Light Mode' : 'Dark Mode';
+      }
+    }
+  } catch (_) {}
+}
+
+function togglePortalTheme() {
+  const root = document.documentElement;
+  const cur = root.dataset.theme || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
   const btn = document.getElementById('portal-theme-toggle');
-  if (btn) btn.textContent = cur === 'dark' ? 'Light Mode' : 'Dark Mode';
+  if (btn) btn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+  syncFrameTheme();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const qTheme = params.get('theme');
+  if (qTheme === 'light' || qTheme === 'dark') {
+    document.documentElement.dataset.theme = qTheme;
+  } else {
+    document.documentElement.dataset.theme = 'dark';
+  }
+  const btn = document.getElementById('portal-theme-toggle');
+  if (btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+  const tab = params.get('tab');
+  if (tab) selectDemoTab(tab);
+  syncFrameTheme();
 });
 </script>
 </body>

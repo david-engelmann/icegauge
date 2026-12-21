@@ -332,6 +332,10 @@ function openHashEvidence() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  const qTheme = new URLSearchParams(window.location.search).get('theme');
+  if (qTheme === 'dark' || qTheme === 'light') {
+    document.documentElement.dataset.theme = qTheme;
+  }
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   updateThemeButton(document.documentElement.dataset.theme || (prefersDark ? 'dark' : 'light'));
   applyFilters();

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 540" width="1040" height="540" role="img" aria-label="icegauge CLI offline diagnostics, regression diff, and secret scan demo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1018"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#19212c"/>
+      <stop offset="100%" stop-color="#141b24"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer window -->
+  <rect x="1" y="1" width="1038" height="538" rx="14" fill="url(#bg)" stroke="#2b384b" stroke-width="2"/>
+  <!-- Title bar -->
+  <path d="M2 15 Q2 2 15 2 H1025 Q1038 2 1038 15 V44 H2 Z" fill="url(#chrome)"/>
+  <line x1="2" y1="44" x2="1038" y2="44" stroke="#253142" stroke-width="1"/>
+
+  <!-- Traffic light dots -->
+  <circle cx="26" cy="23" r="6" fill="#ff5f57"/>
+  <circle cx="46" cy="23" r="6" fill="#febc2e"/>
+  <circle cx="66" cy="23" r="6" fill="#28c840"/>
+
+  <!-- Title -->
+  <text x="520" y="27" text-anchor="middle" fill="#8fa0b5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600">icegauge — zsh — offline replay &amp; CI regression gate</text>
+
+  <!-- Right pill -->
+  <rect x="902" y="12" width="118" height="22" rx="11" fill="#12261e" stroke="#2ea043" stroke-width="1"/>
+  <text x="961" y="27" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">$0 CLOUD SPEND</text>
+
+  <!-- Terminal body -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">
+    <!-- Section 1: icegauge doctor -->
+    <text x="28" y="76" fill="#38bdf8" font-weight="700">$</text>
+    <text x="44" y="76" fill="#f0f6fc" font-weight="600">icegauge doctor --cassettes cassettes</text>
+    <text x="28" y="99" fill="#8fa0b5">icegauge doctor v0.2.2</text>
+
+    <text x="28" y="121" fill="#3fb950" font-weight="700">[OK]</text>
+    <text x="80" y="121" fill="#d4dee9">engine.iceberg-rust</text>
+    <text x="330" y="121" fill="#7ee787">0.11.0</text>
+    <text x="540" y="121" fill="#3fb950" font-weight="700">[OK]</text>
+    <text x="592" y="121" fill="#d4dee9">cassettes.databricks-uc-v3</text>
+    <text x="860" y="121" fill="#8fa0b5">39 file(s) clean</text>
+
+    <text x="28" y="142" fill="#3fb950" font-weight="700">[OK]</text>
+    <text x="80" y="142" fill="#d4dee9">engine.datafusion</text>
+    <text x="330" y="142" fill="#7ee787">54.2.0</text>
+    <text x="540" y="142" fill="#3fb950" font-weight="700">[OK]</text>
+    <text x="592" y="142" fill="#d4dee9">cassettes.databricks-uc-v3-s3</text>
+    <text x="860" y="142" fill="#8fa0b5">30 file(s) clean</text>
+
+    <text x="28" y="163" fill="#3fb950" font-weight="700">[OK]</text>
+    <text x="80" y="163" fill="#d4dee9">engine.duckdb</text>
+    <text x="330" y="163" fill="#7ee787">2.0.1</text>
+    <text x="540" y="163" fill="#3fb950" font-weight="700">[OK]</text>
+    <text x="592" y="163" fill="#d4dee9">cassettes.synthetic-uc</text>
+    <text x="860" y="163" fill="#8fa0b5">17 file(s) clean</text>
+
+    <text x="28" y="184" fill="#3fb950" font-weight="700">[OK]</text>
+    <text x="80" y="184" fill="#d4dee9">engine.pyiceberg</text>
+    <text x="330" y="184" fill="#7ee787">0.12.0</text>
+    <text x="540" y="184" fill="#3fb950" font-weight="700">doctor PASSED</text>
+    <text x="652" y="184" fill="#8fa0b5">— core runtime and cassettes healthy.</text>
+
+    <line x1="28" y1="205" x2="1012" y2="205" stroke="#222e3d" stroke-dasharray="4 5" stroke-width="1"/>
+
+    <!-- Section 2: icegauge diff -->
+    <text x="28" y="232" fill="#38bdf8" font-weight="700">$</text>
+    <text x="44" y="232" fill="#f0f6fc" font-weight="600">icegauge diff --baseline reports/databricks-uc-results.json \</text>
+    <text x="44" y="253" fill="#f0f6fc" font-weight="600">    --candidate reports/databricks-uc-s3-results.json --fail-on-regression</text>
+
+    <rect x="28" y="268" width="984" height="30" rx="6" fill="#131c27" stroke="#253142" stroke-width="1"/>
+    <text x="44" y="288" fill="#8fa0b5" font-size="12">SUMMARY:</text>
+    <text x="116" y="288" fill="#f0f6fc" font-size="12" font-weight="700">68 pairs</text>
+    <text x="195" y="288" fill="#46556a" font-size="12">|</text>
+    <text x="215" y="288" fill="#f85149" font-size="12" font-weight="700">6 REGRESSIONS</text>
+    <text x="335" y="288" fill="#46556a" font-size="12">|</text>
+    <text x="355" y="288" fill="#3fb950" font-size="12">0 Fixed</text>
+    <text x="424" y="288" fill="#46556a" font-size="12">|</text>
+    <text x="444" y="288" fill="#d29922" font-size="12">0 Changed</text>
+    <text x="530" y="288" fill="#46556a" font-size="12">|</text>
+    <text x="550" y="288" fill="#8fa0b5" font-size="12">62 Unchanged</text>
+    <text x="840" y="288" fill="#d29922" font-size="11.5" font-weight="700">unity-catalog → s3</text>
+
+    <!-- Rows -->
+    <g font-size="12">
+      <rect x="28" y="308" width="88" height="19" rx="4" fill="#2d1418"/>
+      <text x="72" y="321" text-anchor="middle" fill="#f85149" font-weight="700" font-size="10.5">REGRESSION</text>
+      <text x="132" y="321" fill="#d4dee9">datafusion</text>
+      <text x="260" y="321" fill="#79c0ff">v2.create_table</text>
+      <text x="462" y="321" fill="#3fb950" font-weight="700">PASS</text>
+      <text x="502" y="321" fill="#66788e">→</text>
+      <text x="524" y="321" fill="#f85149" font-weight="700">FAIL</text>
+      <text x="580" y="321" fill="#8fa0b5">p50 Δ -4319.3 ms</text>
+      <text x="740" y="321" fill="#7d8b9e">unexpected status code (403)</text>
+
+      <rect x="28" y="333" width="88" height="19" rx="4" fill="#2d1418"/>
+      <text x="72" y="346" text-anchor="middle" fill="#f85149" font-weight="700" font-size="10.5">REGRESSION</text>
+      <text x="132" y="346" fill="#d4dee9">iceberg-rust</text>
+      <text x="260" y="346" fill="#79c0ff">v2.create_table</text>
+      <text x="462" y="346" fill="#3fb950" font-weight="700">PASS</text>
+      <text x="502" y="346" fill="#66788e">→</text>
+      <text x="524" y="346" fill="#f85149" font-weight="700">FAIL</text>
+      <text x="580" y="346" fill="#8fa0b5">p50 Δ -4594.7 ms</text>
+      <text x="740" y="346" fill="#7d8b9e">unexpected status code (403)</text>
+
+      <rect x="28" y="358" width="88" height="19" rx="4" fill="#2d1418"/>
+      <text x="72" y="371" text-anchor="middle" fill="#f85149" font-weight="700" font-size="10.5">REGRESSION</text>
+      <text x="132" y="371" fill="#d4dee9">pyiceberg</text>
+      <text x="260" y="371" fill="#79c0ff">v2.create_table</text>
+      <text x="462" y="371" fill="#3fb950" font-weight="700">PASS</text>
+      <text x="502" y="371" fill="#66788e">→</text>
+      <text x="524" y="371" fill="#f85149" font-weight="700">FAIL</text>
+      <text x="580" y="371" fill="#8fa0b5">p50 Δ -5332.9 ms</text>
+      <text x="740" y="371" fill="#7d8b9e">ForbiddenException</text>
+
+      <rect x="28" y="383" width="88" height="19" rx="4" fill="#2d1418"/>
+      <text x="72" y="396" text-anchor="middle" fill="#f85149" font-weight="700" font-size="10.5">REGRESSION</text>
+      <text x="132" y="396" fill="#d4dee9">datafusion</text>
+      <text x="260" y="396" fill="#79c0ff">v2.schema_evolution</text>
+      <text x="462" y="396" fill="#3fb950" font-weight="700">PASS</text>
+      <text x="502" y="396" fill="#66788e">→</text>
+      <text x="524" y="396" fill="#f85149" font-weight="700">FAIL</text>
+      <text x="580" y="396" fill="#8fa0b5">p50 Δ -11227.6 ms</text>
+      <text x="740" y="396" fill="#7d8b9e">unexpected status code (403)</text>
+
+      <rect x="28" y="408" width="88" height="19" rx="4" fill="#2d1418"/>
+      <text x="72" y="421" text-anchor="middle" fill="#f85149" font-weight="700" font-size="10.5">REGRESSION</text>
+      <text x="132" y="421" fill="#d4dee9">iceberg-rust</text>
+      <text x="260" y="421" fill="#79c0ff">v2.schema_evolution</text>
+      <text x="462" y="421" fill="#3fb950" font-weight="700">PASS</text>
+      <text x="502" y="421" fill="#66788e">→</text>
+      <text x="524" y="421" fill="#f85149" font-weight="700">FAIL</text>
+      <text x="580" y="421" fill="#8fa0b5">p50 Δ -11599.0 ms</text>
+      <text x="740" y="421" fill="#7d8b9e">unexpected status code (403)</text>
+
+      <rect x="28" y="433" width="88" height="19" rx="4" fill="#2d1418"/>
+      <text x="72" y="446" text-anchor="middle" fill="#f85149" font-weight="700" font-size="10.5">REGRESSION</text>
+      <text x="132" y="446" fill="#d4dee9">pyiceberg</text>
+      <text x="260" y="446" fill="#79c0ff">v2.schema_evolution</text>
+      <text x="462" y="446" fill="#3fb950" font-weight="700">PASS</text>
+      <text x="502" y="446" fill="#66788e">→</text>
+      <text x="524" y="446" fill="#f85149" font-weight="700">FAIL</text>
+      <text x="580" y="446" fill="#8fa0b5">p50 Δ -11360.7 ms</text>
+      <text x="740" y="446" fill="#7d8b9e">ForbiddenException</text>
+    </g>
+
+    <line x1="28" y1="468" x2="1012" y2="468" stroke="#222e3d" stroke-dasharray="4 5" stroke-width="1"/>
+
+    <!-- Section 3: verify-outputs -->
+    <text x="28" y="494" fill="#38bdf8" font-weight="700">$</text>
+    <text x="44" y="494" fill="#f0f6fc" font-weight="600">icegauge verify-outputs --path cassettes --path reports --path docs --path profiles</text>
+    <text x="28" y="517" fill="#3fb950" font-weight="700">✓ verified 128 total file(s) with zero leaked secrets</text>
+    <text x="868" y="517" fill="#d29922" font-size="11.5" font-weight="600">diff exit code: 2</text>
+  </g>
+</svg>
