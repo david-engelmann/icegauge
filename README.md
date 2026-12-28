@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://david-engelmann.github.io/icegauge/">
-  <img src="docs/social-preview.png" alt="icegauge — Multi-Engine Apache Iceberg REST Conformance Suite & VCR Replay Proxy" width="100%">
+  <img src="https://david-engelmann.github.io/icegauge/social-preview.png" alt="icegauge — Multi-Engine Apache Iceberg REST Conformance Suite & VCR Replay Proxy" width="100%">
 </a>
 
 <h3>Executable multi-engine conformance suite, compatibility matrix generator, regression diff tool,<br>and token-scrubbing VCR replay proxy for Apache Iceberg REST catalogs.</h3>
@@ -11,7 +11,7 @@
   <a href="https://crates.io/crates/icegauge-cli"><img src="https://img.shields.io/crates/v/icegauge-cli.svg?label=crates.io" alt="Crates.io"></a>
   <a href="https://pypi.org/project/icegauge-pyiceberg/"><img src="https://img.shields.io/pypi/v/icegauge-pyiceberg.svg?label=pypi" alt="PyPI"></a>
   <a href="https://david-engelmann.github.io/icegauge/"><img src="https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-0ea5e9" alt="Live Matrix Portal"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3b82f6.svg" alt="License: MIT"></a>
+  <a href="https://github.com/david-engelmann/icegauge/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-3b82f6.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Rust-1.95%2B-f97316.svg" alt="MSRV Rust 1.95+">
 </p>
 
@@ -21,7 +21,7 @@
   <a href="https://david-engelmann.github.io/icegauge/reports/databricks-uc-s3-matrix.html">S3 Matrix</a> &nbsp;&middot;&nbsp;
   <a href="https://david-engelmann.github.io/icegauge/reports/databricks-r2-vs-s3-diff.html">R2 vs S3 Diff</a> &nbsp;&middot;&nbsp;
   <a href="#30-second-quickstart">Quickstart</a> &nbsp;&middot;&nbsp;
-  <a href="COMPATIBILITY.md">Compatibility Report</a>
+  <a href="https://github.com/david-engelmann/icegauge/blob/main/COMPATIBILITY.md">Compatibility Report</a>
 </p>
 
 </div>
@@ -30,7 +30,7 @@
 
 <div align="center">
   <a href="https://david-engelmann.github.io/icegauge/">
-    <img src="docs/assets/portal-moneyshot.png" alt="icegauge Live Compatibility Portal showing hero, install switcher, 4-engine scorecards, and interactive Databricks Unity Catalog matrix" width="100%">
+    <img src="https://david-engelmann.github.io/icegauge/assets/portal-moneyshot.png" alt="icegauge Live Compatibility Portal showing hero, install switcher, 4-engine scorecards, and interactive Databricks Unity Catalog matrix" width="100%">
   </a>
   <br>
   <sub><b>Interactive Compatibility Portal</b> &mdash; Browse live Databricks UC (Cloudflare R2 &amp; Workspace S3) matrices, latency percentiles, regression diffs, and offline CLI demos at <a href="https://david-engelmann.github.io/icegauge/">david-engelmann.github.io/icegauge</a>.</sub>
@@ -71,14 +71,14 @@
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="https://david-engelmann.github.io/icegauge/reports/databricks-uc-matrix.html">
-        <img src="docs/assets/matrix-detail.png" alt="Interactive 4-Engine Compatibility Matrix with suite filters, latency percentiles, and expandable HTTP evidence" width="100%">
+        <img src="https://david-engelmann.github.io/icegauge/assets/matrix-detail.png" alt="Interactive 4-Engine Compatibility Matrix with suite filters, latency percentiles, and expandable HTTP evidence" width="100%">
       </a>
       <br>
       <sub><b>Interactive 4-Engine Matrix &amp; Evidence</b><br>Filter by suite/verdict, search errors, and expand exact HTTP responses.</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="https://david-engelmann.github.io/icegauge/reports/databricks-r2-vs-s3-diff.html">
-        <img src="docs/assets/diff-showcase.png" alt="R2 vs S3 Regression Diff highlighting 6 regressions with p50 latency deltas and ForbiddenException diagnostics" width="100%">
+        <img src="https://david-engelmann.github.io/icegauge/assets/diff-showcase.png" alt="R2 vs S3 Regression Diff highlighting 6 regressions with p50 latency deltas and ForbiddenException diagnostics" width="100%">
       </a>
       <br>
       <sub><b>R2 vs S3 Regression Diff</b><br>Catch 6 ACL-driven <code>PASS &rarr; FAIL</code> regressions across 68 engine-check pairs.</sub>
@@ -87,7 +87,7 @@
 </table>
 
 <div align="center">
-  <img src="docs/assets/terminal-demo.svg" alt="icegauge CLI demo showing icegauge doctor, icegauge diff --fail-on-regression, and icegauge verify-outputs zero-leak audit" width="100%">
+  <img src="https://david-engelmann.github.io/icegauge/assets/terminal-demo.svg" alt="icegauge CLI demo showing icegauge doctor, icegauge diff --fail-on-regression, and icegauge verify-outputs zero-leak audit" width="100%">
   <br>
   <sub>Real offline output from <code>icegauge doctor</code>, <code>icegauge diff --fail-on-regression</code>, and <code>icegauge verify-outputs</code> across 128 repository files.</sub>
 </div>
@@ -156,7 +156,7 @@ icegauge run --profile profiles/lakekeeper.toml --engines iceberg-rust,datafusio
 
 ## Measured Databricks Unity Catalog Results (`2026-12-13`)
 
-Captured live against Databricks Unity Catalog Iceberg REST across external Cloudflare R2 (`icegauge_r2`) and temporary workspace-default S3 (`icegauge_s3`). Full footnotes, request URIs, and upstream issue citations live in [COMPATIBILITY.md](COMPATIBILITY.md).
+Captured live against Databricks Unity Catalog Iceberg REST across external Cloudflare R2 (`icegauge_r2`) and temporary workspace-default S3 (`icegauge_s3`). Full footnotes, request URIs, and upstream issue citations live in [COMPATIBILITY.md](https://github.com/david-engelmann/icegauge/blob/main/COMPATIBILITY.md).
 
 | Engine | Version | R2 (`icegauge_r2`) P / F / U | S3 (`icegauge_s3`) P / F / U | Key Takeaway |
 | :--- | :--- | :---: | :---: | :--- |
@@ -181,7 +181,7 @@ Captured live against Databricks Unity Catalog Iceberg REST across external Clou
 <summary><strong>Recording New Fixtures Safely</strong></summary>
 <br>
 
-1. Provision scratch seed tables and export `DATABRICKS_HOST` and `DATABRICKS_TOKEN` (see [DATABRICKS_CAPTURE.md](DATABRICKS_CAPTURE.md)).
+1. Provision scratch seed tables and export `DATABRICKS_HOST` and `DATABRICKS_TOKEN` (see [DATABRICKS_CAPTURE.md](https://github.com/david-engelmann/icegauge/blob/main/DATABRICKS_CAPTURE.md)).
 2. Verify dependencies and seed objects:
    ```bash
    icegauge preflight --profile profiles/unity-catalog.toml
@@ -195,7 +195,7 @@ Captured live against Databricks Unity Catalog Iceberg REST across external Clou
      --markdown-out reports/matrix.md \
      --html-out reports/matrix.html
    ```
-4. Audit every generated file (see [SECURITY.md](SECURITY.md) for everything the scrubber redacts):
+4. Audit every generated file (see [SECURITY.md](https://github.com/david-engelmann/icegauge/blob/main/SECURITY.md) for everything the scrubber redacts):
    ```bash
    icegauge verify-cassettes --cassettes cassettes/my-catalog
    icegauge verify-outputs --path cassettes/my-catalog --path reports
@@ -220,27 +220,27 @@ Captured live against Databricks Unity Catalog Iceberg REST across external Clou
 ## Architecture &amp; Workspace Layout
 
 <div align="center">
-  <img src="docs/assets/architecture.svg" alt="icegauge Architecture showing 4 engine drivers, VCR scrubbing proxy and leak gate, live catalogs and scrubbed cassettes, and conformance report outputs" width="100%">
+  <img src="https://david-engelmann.github.io/icegauge/assets/architecture.svg" alt="icegauge Architecture showing 4 engine drivers, VCR scrubbing proxy and leak gate, live catalogs and scrubbed cassettes, and conformance report outputs" width="100%">
 </div>
 
 <br>
 
 | Path | Role |
 | :--- | :--- |
-| [`crates/icegauge-spec`](crates/icegauge-spec) | 17-check registry (5 suites), TOML profiles, shared secret scrubber (`scrub` / `verify_path_no_secrets`), diff engine, and JSON / Markdown / HTML / JUnit / SVG renderers. |
-| [`crates/icegauge-vcr`](crates/icegauge-vcr) | Transparent HTTP recording proxy (`record`) and deterministic offline replay server (`replay`, `/_icegauge/coverage`) with automatic credential, JWT, signed-URL, email, and host scrubbing. |
-| [`crates/icegauge-engines`](crates/icegauge-engines) | Native Rust drivers (`iceberg-rust 0.11.0`, `datafusion 54.2.0` / `iceberg-datafusion 0.11.0`) plus subprocess adapters (`duckdb 2.0.1`, `pyiceberg 0.12.0`) in [`python/icegauge_pyiceberg/`](python/icegauge_pyiceberg/). |
-| [`crates/icegauge-cli`](crates/icegauge-cli) | `icegauge` CLI (`preflight`, `doctor`, `init`, `run`, `diff`, `record`, `replay`, `report`, `capture`, `verify-cassettes`, `verify-outputs`, `checks`) with 6 embedded profile templates. |
-| [`docs/`](docs/) &amp; [`cassettes/`](cassettes/) | Self-contained GitHub Pages demo portal, Retina showcase assets, and 86 pre-scrubbed offline VCR cassettes (`databricks-uc-v3`, `databricks-uc-v3-s3`, `synthetic-uc`). |
+| [`crates/icegauge-spec`](https://github.com/david-engelmann/icegauge/tree/main/crates/icegauge-spec) | 17-check registry (5 suites), TOML profiles, shared secret scrubber (`scrub` / `verify_path_no_secrets`), diff engine, and JSON / Markdown / HTML / JUnit / SVG renderers. |
+| [`crates/icegauge-vcr`](https://github.com/david-engelmann/icegauge/tree/main/crates/icegauge-vcr) | Transparent HTTP recording proxy (`record`) and deterministic offline replay server (`replay`, `/_icegauge/coverage`) with automatic credential, JWT, signed-URL, email, and host scrubbing. |
+| [`crates/icegauge-engines`](https://github.com/david-engelmann/icegauge/tree/main/crates/icegauge-engines) | Native Rust drivers (`iceberg-rust 0.11.0`, `datafusion 54.2.0` / `iceberg-datafusion 0.11.0`) plus subprocess adapters (`duckdb 2.0.1`, `pyiceberg 0.12.0`) in [`python/icegauge_pyiceberg/`](https://github.com/david-engelmann/icegauge/tree/main/python/icegauge_pyiceberg). |
+| [`crates/icegauge-cli`](https://github.com/david-engelmann/icegauge/tree/main/crates/icegauge-cli) | `icegauge` CLI (`preflight`, `doctor`, `init`, `run`, `diff`, `record`, `replay`, `report`, `capture`, `verify-cassettes`, `verify-outputs`, `checks`) with 6 embedded profile templates. |
+| [`docs/`](https://github.com/david-engelmann/icegauge/tree/main/docs) &amp; [`cassettes/`](https://github.com/david-engelmann/icegauge/tree/main/cassettes) | Self-contained GitHub Pages demo portal, Retina showcase assets, and 86 pre-scrubbed offline VCR cassettes (`databricks-uc-v3`, `databricks-uc-v3-s3`, `synthetic-uc`). |
 
 ---
 
 <div align="center">
-  <a href="CONTRIBUTING.md">Contributing</a> &nbsp;&middot;&nbsp;
-  <a href="ROADMAP.md">Roadmap</a> &nbsp;&middot;&nbsp;
-  <a href="SECURITY.md">Security &amp; Scrubber Policy</a> &nbsp;&middot;&nbsp;
-  <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> &nbsp;&middot;&nbsp;
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/david-engelmann/icegauge/blob/main/CONTRIBUTING.md">Contributing</a> &nbsp;&middot;&nbsp;
+  <a href="https://github.com/david-engelmann/icegauge/blob/main/ROADMAP.md">Roadmap</a> &nbsp;&middot;&nbsp;
+  <a href="https://github.com/david-engelmann/icegauge/blob/main/SECURITY.md">Security &amp; Scrubber Policy</a> &nbsp;&middot;&nbsp;
+  <a href="https://github.com/david-engelmann/icegauge/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a> &nbsp;&middot;&nbsp;
+  <a href="https://github.com/david-engelmann/icegauge/blob/main/CHANGELOG.md">Changelog</a>
   <br><br>
   <sub>MIT License &middot; Not affiliated with or endorsed by Databricks.</sub>
 </div>

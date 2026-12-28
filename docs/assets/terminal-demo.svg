@@ -33,7 +33,7 @@
     <!-- Section 1: icegauge doctor -->
     <text x="28" y="76" fill="#38bdf8" font-weight="700">$</text>
     <text x="44" y="76" fill="#f0f6fc" font-weight="600">icegauge doctor --cassettes cassettes</text>
-    <text x="28" y="99" fill="#8fa0b5">icegauge doctor v0.2.2</text>
+    <text x="28" y="99" fill="#8fa0b5">icegauge doctor v0.2.3</text>
 
     <text x="28" y="121" fill="#3fb950" font-weight="700">[OK]</text>
     <text x="80" y="121" fill="#d4dee9">engine.iceberg-rust</text>

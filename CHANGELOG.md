@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-28
+
+### Changed
+- Converted all image and repository links in `README.md` to absolute GitHub Pages / GitHub URLs so all four `crates.io` crate pages and `docs.rs` render the redesigned visual README, Retina screenshots, and SVG diagrams with zero broken relative paths.
+- Upgraded `python/README.md` for the PyPI (`icegauge-pyiceberg`) project page with the hero banner, badges, live portal links, standalone probe examples, and CLI integration snippet.
+- Updated `thiserror` (`2.0.21` → `2.0.27`) and `softprops/action-gh-release` (`v2` → `v3`).
+- Synced `docs/index.html`, `docs/assets/terminal-demo.svg`, and `docs/assets/portal-moneyshot.png` to `v0.2.3`.
+
+### Added
+- Flagship redesigned `README.md` and interactive GitHub Pages portal (`docs/index.html`) featuring sticky navbar, install switcher, 4 stacked engine scorecards, IDE-framed 4-tab viewer (including CLI demo), downloadable JSON/Markdown/SVG artifacts, Retina screenshots (`portal-moneyshot.png`, `matrix-detail.png`, `diff-showcase.png`), and pure-SVG diagrams (`terminal-demo.svg`, `architecture.svg`).
+
 ## [0.2.2] - 2026-12-21
 
 ### Changed
