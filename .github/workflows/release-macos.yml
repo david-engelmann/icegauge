@@ -1,0 +1,69 @@
+name: Release (macOS Binaries, Advisory)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach (e.g. v0.2.2)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-binaries-macos:
+    name: Build Release Binary (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary
+        run: cargo build --release --locked --bin icegauge --target "${{ matrix.target }}"
+      - name: Package release archive & checksum
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          ARCHIVE="icegauge-${TAG}-${{ matrix.target }}.tar.gz"
+          mkdir -p dist/stage
+          cp "target/${{ matrix.target }}/release/icegauge" dist/stage/icegauge
+          cp LICENSE README.md COMPATIBILITY.md SECURITY.md CHANGELOG.md dist/stage/
+          tar -C dist/stage -czf "dist/${ARCHIVE}" .
+          (cd dist && shasum -a 256 "${ARCHIVE}" > "${ARCHIVE}.sha256")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: icegauge-macos-${{ matrix.target }}
+          path: dist/*
+
+  attach-release:
+    name: Attach macOS Artifacts to GitHub Release
+    needs: build-binaries-macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag }}
+          files: artifacts/*

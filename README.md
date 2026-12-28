@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://david-engelmann.github.io/icegauge/">
+<a href="https://icegauge.localhouse.dev/">
   <img src="https://david-engelmann.github.io/icegauge/social-preview.png" alt="icegauge — Multi-Engine Apache Iceberg REST Conformance Suite & VCR Replay Proxy" width="100%">
 </a>
 
@@ -10,17 +10,18 @@
   <a href="https://github.com/david-engelmann/icegauge/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/icegauge/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://crates.io/crates/icegauge-cli"><img src="https://img.shields.io/crates/v/icegauge-cli.svg?label=crates.io" alt="Crates.io"></a>
   <a href="https://pypi.org/project/icegauge-pyiceberg/"><img src="https://img.shields.io/pypi/v/icegauge-pyiceberg.svg?label=pypi" alt="PyPI"></a>
-  <a href="https://david-engelmann.github.io/icegauge/"><img src="https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-0ea5e9" alt="Live Matrix Portal"></a>
+  <a href="https://icegauge.localhouse.dev/"><img src="https://img.shields.io/badge/Live%20Portal-icegauge.localhouse.dev-0ea5e9" alt="Live Matrix Portal"></a>
   <a href="https://github.com/david-engelmann/icegauge/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-3b82f6.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Rust-1.95%2B-f97316.svg" alt="MSRV Rust 1.95+">
 </p>
 
 <p>
-  <strong><a href="https://david-engelmann.github.io/icegauge/">Live Matrix Portal</a></strong> &nbsp;&middot;&nbsp;
-  <a href="https://david-engelmann.github.io/icegauge/reports/databricks-uc-matrix.html">R2 Matrix</a> &nbsp;&middot;&nbsp;
-  <a href="https://david-engelmann.github.io/icegauge/reports/databricks-uc-s3-matrix.html">S3 Matrix</a> &nbsp;&middot;&nbsp;
-  <a href="https://david-engelmann.github.io/icegauge/reports/databricks-r2-vs-s3-diff.html">R2 vs S3 Diff</a> &nbsp;&middot;&nbsp;
+  <strong><a href="https://icegauge.localhouse.dev/">Live Matrix Portal</a></strong> &nbsp;&middot;&nbsp;
+  <a href="https://icegauge.localhouse.dev/reports/databricks-uc-matrix.html">R2 Matrix</a> &nbsp;&middot;&nbsp;
+  <a href="https://icegauge.localhouse.dev/reports/databricks-uc-s3-matrix.html">S3 Matrix</a> &nbsp;&middot;&nbsp;
+  <a href="https://icegauge.localhouse.dev/reports/databricks-r2-vs-s3-diff.html">R2 vs S3 Diff</a> &nbsp;&middot;&nbsp;
   <a href="#30-second-quickstart">Quickstart</a> &nbsp;&middot;&nbsp;
+  <a href="https://localhouse.dev">localhouse.dev</a> &nbsp;&middot;&nbsp;
   <a href="https://github.com/david-engelmann/icegauge/blob/main/COMPATIBILITY.md">Compatibility Report</a>
 </p>
 
@@ -112,7 +113,10 @@ No local install required &mdash; every page below is self-contained (zero exter
 ### 1. Install
 
 ```bash
-# Prebuilt binary (Linux x86_64, macOS arm64 / x86_64)
+# Fast SHA-256 verified prebuilt binary (Linux x86_64, macOS arm64 / x86_64)
+curl -fsSL https://get.localhouse.dev/icegauge | sh
+
+# Or via cargo-binstall
 cargo binstall icegauge-cli
 
 # Or compile from crates.io (Rust 1.95+)
@@ -232,6 +236,17 @@ Captured live against Databricks Unity Catalog Iceberg REST across external Clou
 | [`crates/icegauge-engines`](https://github.com/david-engelmann/icegauge/tree/main/crates/icegauge-engines) | Native Rust drivers (`iceberg-rust 0.11.0`, `datafusion 54.2.0` / `iceberg-datafusion 0.11.0`) plus subprocess adapters (`duckdb 2.0.1`, `pyiceberg 0.12.0`) in [`python/icegauge_pyiceberg/`](https://github.com/david-engelmann/icegauge/tree/main/python/icegauge_pyiceberg). |
 | [`crates/icegauge-cli`](https://github.com/david-engelmann/icegauge/tree/main/crates/icegauge-cli) | `icegauge` CLI (`preflight`, `doctor`, `init`, `run`, `diff`, `record`, `replay`, `report`, `capture`, `verify-cassettes`, `verify-outputs`, `checks`) with 6 embedded profile templates. |
 | [`docs/`](https://github.com/david-engelmann/icegauge/tree/main/docs) &amp; [`cassettes/`](https://github.com/david-engelmann/icegauge/tree/main/cassettes) | Self-contained GitHub Pages demo portal, Retina showcase assets, and 86 pre-scrubbed offline VCR cassettes (`databricks-uc-v3`, `databricks-uc-v3-s3`, `synthetic-uc`). |
+
+---
+
+## Part of [localhouse.dev](https://localhouse.dev)
+
+*LocalStack for the Modern Lakehouse* — offline-first Rust tools for testing Databricks, Delta Lake, and Iceberg pipelines in CI with zero cloud credentials:
+
+- [`zerobus-local`](https://zerobus.localhouse.dev) ([GitHub](https://github.com/david-engelmann/zerobus-local)) — Wire-compatible Databricks Zerobus Ingest daemon landing ACID Delta Lake tables.
+- [`pipesql-rs`](https://pipesql.localhouse.dev) ([GitHub](https://github.com/david-engelmann/pipesql-rs)) — Databricks SQL &amp; GoogleSQL Pipe Syntax (`|>`) compiler, formatter, DataFusion runner &amp; live WASM playground.
+- [`opensharing-rs`](https://opensharing.localhouse.dev) ([GitHub](https://github.com/david-engelmann/opensharing-rs)) — Native Rust OpenSharing v2 &amp; Delta Sharing server, async Arrow client, and CLI.
+- [`lakewatch-local`](https://lakewatch.localhouse.dev) ([GitHub](https://github.com/david-engelmann/lakewatch-local)) — Offline Detection-as-Code runtime, Sigma compiler, and MITRE ATT&amp;CK/ATLAS analyzer.
 
 ---
 
